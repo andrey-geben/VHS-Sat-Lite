@@ -16,6 +16,8 @@ from __future__ import annotations
 import base64
 import hmac
 import io
+import re
+import time
 from pathlib import Path
 
 from flask import (
@@ -27,11 +29,14 @@ from config import config
 from db import get_channel, list_channels
 from event_writer import events
 from frozen_utils import APP_ROOT, RESOURCE_ROOT
+from logo_registry import resolve_logo_url
+from on_demand import OnDemandService
 from supervisor import supervisor
 
 
 DATA_DIR = APP_ROOT / "data"
 DOWNLOAD_DIR = APP_ROOT / "downloads"
+LOGO_ROOT = RESOURCE_ROOT / "logo_catalog" / "png"
 
 GROUP_TITLES = {
     "folder": "Папки",
@@ -45,7 +50,16 @@ APK_MIME = "application/vnd.android.package-archive"
 
 def _channel_view(ch: dict) -> dict:
     st = supervisor.get_state(ch["id"])
-    return {**ch, **st, "running": bool(st.get("running"))}
+    on_demand = bool(
+        config.get("on_demand", "enabled", default=True)
+        and ch.get("enabled") and ch.get("hls_enabled")
+    )
+    return {
+        **ch, **st,
+        "running": bool(st.get("running")),
+        "on_demand": on_demand,
+        "logo_url": resolve_logo_url(ch.get("name") or ""),
+    }
 
 
 def _admin_base() -> str:
@@ -134,6 +148,53 @@ def create_viewer_app() -> Flask:
         static_folder=str(RESOURCE_ROOT / "static"),
     )
     app.config["SECRET_KEY"] = config.get("server", "secret_key")
+    on_demand_enabled = bool(config.get("on_demand", "enabled", default=True))
+    on_demand = OnDemandService(
+        supervisor,
+        idle_timeout=float(config.get("on_demand", "idle_timeout_sec", default=90.0)),
+        poll_interval=float(config.get("on_demand", "poll_interval_sec", default=2.0)),
+        get_channel_fn=get_channel,
+    )
+    startup_wait = max(0.0, float(config.get("on_demand", "startup_wait_sec", default=20.0)))
+
+    def _empty_live_manifest() -> Response:
+        # A valid live playlist with no segments yet: HLS players keep polling
+        # while FFmpeg is starting instead of treating the first request as 404.
+        empty = (
+            "#EXTM3U\n"
+            "#EXT-X-VERSION:3\n"
+            "#EXT-X-TARGETDURATION:6\n"
+            "#EXT-X-MEDIA-SEQUENCE:0\n"
+        )
+        return Response(
+            empty,
+            mimetype="application/vnd.apple.mpegurl",
+            headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+        )
+
+    def _hls_mature(hls_root: Path) -> bool:
+        """True once FFmpeg has left its short initial burst behind.
+
+        A cold HLS muxer first publishes a few 2s segments and rapidly shifts
+        the sliding window. ExoPlayer on the TCL TV latches onto that transient
+        state and stays on a black screen. Wait for a full window with normal
+        ~6s segments (all referenced files already present) before the first
+        response to a player.
+        """
+        try:
+            text = (hls_root / "index.m3u8").read_text(encoding="utf-8")
+            refs = re.findall(r"^(seg_[^\r\n]+\.ts)\s*$", text, re.MULTILINE)
+            durations = [float(x) for x in re.findall(r"#EXTINF:([0-9.]+)", text)]
+            if len(refs) < 4 or len(durations) < 4:
+                return False
+            if max(durations) < 5.0:
+                return False
+            return all(
+                (hls_root / name).is_file() and (hls_root / name).stat().st_size > 1000
+                for name in refs
+            )
+        except (OSError, ValueError):
+            return False
 
     @app.context_processor
     def inject():
@@ -151,7 +212,7 @@ def create_viewer_app() -> Flask:
     def _gate():
         # playlist and download must remain reachable for TV apps
         if request.endpoint in ("playlist_m3u", "download_page",
-                                "download_apk", "download_file"):
+                                "download_apk", "download_file", "logo_file"):
             return None
         r = _auth_redirect()
         if r:
@@ -175,15 +236,67 @@ def create_viewer_app() -> Flask:
     def about():
         return render_template("about_viewer.html")
 
+    @app.route("/logos/<path:filename>")
+    def logo_file(filename):
+        """Serve the bundled, pinned tv-logos PNG snapshot from this server."""
+        if not filename.lower().endswith(".png"):
+            abort(404)
+        return send_from_directory(
+            str(LOGO_ROOT), filename, mimetype="image/png", max_age=86400,
+        )
+
     @app.route("/hls/<int:cid>/<path:filename>")
     def hls_file(cid, filename):
         hls_root = DATA_DIR / "hls" / str(cid)
+        if on_demand_enabled:
+            if filename == "index.m3u8":
+                requested_at = time.monotonic()
+                outcome = on_demand.ensure_started(cid)
+                if outcome == "unavailable":
+                    abort(404)
+                if outcome == "limit":
+                    return Response(
+                        "Достигнут лимит одновременно работающих каналов",
+                        status=503, mimetype="text/plain",
+                    )
+                if outcome == "failed":
+                    return Response(
+                        "Не удалось запустить канал", status=503, mimetype="text/plain",
+                    )
+                ready = False
+                deadline = time.monotonic() + startup_wait
+                while time.monotonic() < deadline:
+                    ready = _hls_mature(hls_root)
+                    if ready:
+                        break
+                    time.sleep(0.1)
+                if not ready:
+                    events.warn(
+                        "on_demand",
+                        f"channel {cid} HLS not ready after "
+                        f"{time.monotonic() - requested_at:.1f}s",
+                    )
+                    response = Response(
+                        "Канал ещё готовит HLS-поток, повторите запрос",
+                        status=503, mimetype="text/plain",
+                    )
+                    response.headers["Retry-After"] = "1"
+                    return response
+                if outcome == "started":
+                    events.info(
+                        "on_demand",
+                        f"channel {cid} HLS ready in "
+                        f"{time.monotonic() - requested_at:.2f}s",
+                    )
+            else:
+                # Segment requests count as viewing activity too.
+                if not on_demand.touch(cid):
+                    abort(404)
         if not hls_root.is_dir():
             abort(404)
         # For index.m3u8, read into memory to avoid holding the file open
         # (needed for FFmpeg +temp_file rename on Windows).
         if filename == "index.m3u8":
-            import time as _time
             f = hls_root / filename
             for _ in range(20):
                 try:
@@ -194,19 +307,9 @@ def create_viewer_app() -> Flask:
                         headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
                     )
                 except (FileNotFoundError, PermissionError):
-                    _time.sleep(0.3)
+                    time.sleep(0.3)
             # during channel restart, return empty valid playlist instead of 404
-            empty = (
-                "#EXTM3U\n"
-                "#EXT-X-VERSION:3\n"
-                "#EXT-X-TARGETDURATION:6\n"
-                "#EXT-X-MEDIA-SEQUENCE:0\n"
-            )
-            return Response(
-                empty,
-                mimetype="application/vnd.apple.mpegurl",
-                headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
-            )
+            return _empty_live_manifest()
         return send_from_directory(hls_root, filename, mimetype=None)
 
     # ---------- playlist ----------
@@ -230,9 +333,14 @@ def create_viewer_app() -> Flask:
         for ch in list_channels():
             if not ch.get("enabled"):
                 continue
-            if not supervisor.get_state(ch["id"]).get("running"):
-                continue
             if type_filter and ch.get("source_type") != type_filter:
+                continue
+            if on_demand_enabled and prefer == "hls":
+                # Each URL starts its channel on first request.
+                if not ch.get("hls_enabled"):
+                    continue
+            elif not supervisor.get_state(ch["id"]).get("running"):
+                # Multicast cannot be triggered by an HTTP request.
                 continue
             running.append(ch)
 
@@ -240,7 +348,8 @@ def create_viewer_app() -> Flask:
         events.info(
             "playlist",
             f"playlist served: {len(running)} channels, "
-            f"format={prefer}, type={type_filter or 'all'}",
+            f"format={prefer}, type={type_filter or 'all'}, "
+            f"on_demand={on_demand_enabled}",
         )
 
         ext = (request.path.rsplit(".", 1)[-1] or "m3u").lower()

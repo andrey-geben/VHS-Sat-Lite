@@ -7,7 +7,7 @@ server:
   debug: false
   secret_key: ''
 about:
-  version: 1.1.0
+  version: 1.2.0
   author: Andrew Genben
   contact: ''
   repo_url: ''
@@ -24,6 +24,29 @@ viewer:
   public: true
   title: Домашнее ТВ
   playlist_token: ''
+discovery:
+  # UDP-beacon для автоматического поиска VHS-Sat-Lite в «плоской» LAN.
+  enabled: true
+  port: 45678
+  interval_sec: 2.0
+  # Пусто — анонсировать IP каждого активного интерфейса автоматически.
+  advertise_host: ''
+limits:
+  # Максимум одновременно работающих каналов. 22 — проверенный предел для dexp:
+  # Wi-Fi ~90 Мбит/с, первые 22 канала потребляют ~82 Мбит/с.
+  # Без этого узкого места лимит можно поднять; 0 снимает ограничение.
+  max_running_channels: 22
+on_demand:
+  # Запуск по запросу: поток стартует при обращении плеера к HLS и автоматически
+  # останавливается, если его никто не запрашивает idle_timeout_sec секунд.
+  # 90 с — LIVE-статус и сам поток переживают паузу или переключение канала.
+  # Автозапуск сохранённых running-флагов при старте сервера при этом отключается.
+  enabled: true
+  idle_timeout_sec: 90.0
+  poll_interval_sec: 2.0
+  # Сколько первый HLS-запрос ждёт реальный manifest с сегментами.
+  # Если не успел — HTTP 503 (плеер повторит), без пустого плейлиста.
+  startup_wait_sec: 20.0
 security:
   auth_enabled: true
   users: []
@@ -39,9 +62,28 @@ logging:
 recordings:
   enabled: false
   directory: recordings
+local_media:
+  # Папка медиатеки для локальных каналов. Относительный путь — от корня приложения.
+  # Внутри неё админка позволяет выбирать/создавать папки и загружать видео.
+  root: media
+  # Максимальный суммарный размер одной загрузки (все выбранные файлы вместе), МБ.
+  max_upload_mb: 32768
 hls:
   enabled: true
   directory: data/hls
   public: true
 bumpers:
   directory: data/bumpers
+# Встроенный AI-инженер. Локальная диагностика работает всегда, без модели.
+# Ключ хранится только в config.yaml (права 0600) и никогда не возвращается в UI/API.
+ai:
+  enabled: false
+  provider: openai          # openai = OpenAI-совместимый /chat/completions; anthropic = /v1/messages
+  base_url: https://api.openai.com/v1
+  model: ""
+  api_key: ""
+  max_tokens: 2500
+  temperature: 0.2
+  timeout_sec: 90
+  max_tool_rounds: 8
+  allow_changes: false      # явное разрешение на правки кода/настроек с бэкапом и аудитом

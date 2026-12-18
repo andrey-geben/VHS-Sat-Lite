@@ -1,0 +1,930 @@
+{
+ "schema": 1,
+ "source": {
+  "repository": "https://github.com/tv-logo/tv-logos",
+  "snapshot_commit": "d32e347bb7c4c640dceec23957802ad9182f58a6",
+  "russia_origin": "countries/russia",
+  "extra_origins": [
+   "countries/international/extreme-sports-channel-int.png",
+   "countries/international/fashion-tv-int.png",
+   "countries/international/rt-documentary-int.png"
+  ],
+  "fetched_at_utc": "2026-12-18T15:49:53+00:00",
+  "license_note": "Free for personal use; attribution requested on redistribution. Logos are trademarks of broadcasters. See ATTRIBUTION.md and SOURCE_README.md."
+ },
+ "files": {
+  "international/extreme-sports-channel-int.png": {
+   "origin": "countries/international/extreme-sports-channel-int.png",
+   "sha256": "33d8aa17c3febca28d2d81f83853c281726e62f1e1c79239a9ad3a13645b01a4",
+   "width": 512,
+   "height": 395,
+   "bytes": 12060
+  },
+  "international/fashion-tv-int.png": {
+   "origin": "countries/international/fashion-tv-int.png",
+   "sha256": "aa7f9461cf4ecd497199e1b51500661fcb563a8dc7ce1824a6fab187049aaf8f",
+   "width": 512,
+   "height": 313,
+   "bytes": 7106
+  },
+  "international/rt-documentary-int.png": {
+   "origin": "countries/international/rt-documentary-int.png",
+   "sha256": "c3ff4480d3fa3dc9f0d77d917998f26081d26a36004f7c47ccfe5e6937fe0a1e",
+   "width": 512,
+   "height": 439,
+   "bytes": 38070
+  },
+  "russia/2x2-ru.png": {
+   "origin": "countries/russia/2x2-ru.png",
+   "sha256": "da3f1f12b98d8d4e1c9caf934247c6fb1511ca22c76ae61917dcd7d83d92800e",
+   "width": 512,
+   "height": 220,
+   "bytes": 1468
+  },
+  "russia/365-dney-ru.png": {
+   "origin": "countries/russia/365-dney-ru.png",
+   "sha256": "84942cfad08e03875654e9d32ed4bc7467cd825f01816f8c9918a52bf90a266c",
+   "width": 512,
+   "height": 427,
+   "bytes": 31756
+  },
+  "russia/auto-plus-ru.png": {
+   "origin": "countries/russia/auto-plus-ru.png",
+   "sha256": "83f05ec24408fa3fd15c39477344aaedc7d9e007582ae49cdfa5fdd31bafb4f9",
+   "width": 512,
+   "height": 195,
+   "bytes": 14005
+  },
+  "russia/boks-tv-ru.png": {
+   "origin": "countries/russia/boks-tv-ru.png",
+   "sha256": "68d3de9cb1374dd3758fd7e2799bcc10a0e9418478966df4fe0bb6d54b1c9840",
+   "width": 512,
+   "height": 87,
+   "bytes": 5702
+  },
+  "russia/bridge-ru.png": {
+   "origin": "countries/russia/bridge-ru.png",
+   "sha256": "d0ef90876c4ce5a3bd1fcf84d50ae9e2c3c8d14fcd4059470ca3d29b6f484098",
+   "width": 512,
+   "height": 89,
+   "bytes": 1631
+  },
+  "russia/channel-5-ru.png": {
+   "origin": "countries/russia/channel-5-ru.png",
+   "sha256": "4566af60cb8a5ccfd14aa9ccac97dedfb0ccc28a7f479aba2f9aea6b653ba2d4",
+   "width": 512,
+   "height": 512,
+   "bytes": 14702
+  },
+  "russia/channel-one-ru.png": {
+   "origin": "countries/russia/channel-one-ru.png",
+   "sha256": "c24a207c9eff9087e6119fc3a30ee611926d773a6ad12705d8c6d79ccfe9267f",
+   "width": 512,
+   "height": 512,
+   "bytes": 2190
+  },
+  "russia/che-ru.png": {
+   "origin": "countries/russia/che-ru.png",
+   "sha256": "1bfa1b731e48a311f6ce3d9199e77e1ab5c0344935c769d07fbe739ea07e2708",
+   "width": 512,
+   "height": 235,
+   "bytes": 3166
+  },
+  "russia/domashniy-ru.png": {
+   "origin": "countries/russia/domashniy-ru.png",
+   "sha256": "0d1fa7fd90c7ce4aa7e8c0ef63881bd4ade8ac8fe6d5252f3ff20d7e9c489d60",
+   "width": 512,
+   "height": 506,
+   "bytes": 2912
+  },
+  "russia/epic-ru.png": {
+   "origin": "countries/russia/epic-ru.png",
+   "sha256": "8c102da773a52ca1f77dfe3ef797fbf6b6dabc487a72f69c11ba2ca3d2d2d2c8",
+   "width": 512,
+   "height": 267,
+   "bytes": 1605
+  },
+  "russia/fon-music-ru.png": {
+   "origin": "countries/russia/fon-music-ru.png",
+   "sha256": "bc2500b0d6a71d2c26abb7f5af39270e1dcbe854081344066e409a3a8c6a88bb",
+   "width": 512,
+   "height": 301,
+   "bytes": 86573
+  },
+  "russia/gpm-rtv-ru.png": {
+   "origin": "countries/russia/gpm-rtv-ru.png",
+   "sha256": "fb1934956262a9eae2dfa8228628c8a7485a6ed62d49dcbf433aab1289ca48dd",
+   "width": 512,
+   "height": 467,
+   "bytes": 6961
+  },
+  "russia/hd-life-ru.png": {
+   "origin": "countries/russia/hd-life-ru.png",
+   "sha256": "17c061a886d21a35ff1475104e1d159a0b97b8e5502ff61952798889630583c6",
+   "width": 512,
+   "height": 512,
+   "bytes": 129691
+  },
+  "russia/kanal-disney-ru.png": {
+   "origin": "countries/russia/kanal-disney-ru.png",
+   "sha256": "54a19e88483c5a406c811acaaaa895d78fba10d415c623cfda9f2ef0aff7049f",
+   "width": 512,
+   "height": 229,
+   "bytes": 84842
+  },
+  "russia/karusel-ru.png": {
+   "origin": "countries/russia/karusel-ru.png",
+   "sha256": "24a18b0c427fb5e265b54423dfa81c642a89ae837c1956c0960dffd28dc3c4e8",
+   "width": 512,
+   "height": 214,
+   "bytes": 6098
+  },
+  "russia/khl-prime-ru.png": {
+   "origin": "countries/russia/khl-prime-ru.png",
+   "sha256": "f03c06c432da0bc2c8b6d4f45ea57ccd11e98d15e77423ef7f39ebd2227606aa",
+   "width": 512,
+   "height": 415,
+   "bytes": 8034
+  },
+  "russia/khl-ru.png": {
+   "origin": "countries/russia/khl-ru.png",
+   "sha256": "9647cdd924cf6d848262d7a1994635a2524f6ce2485f27f1f0f9740d50027a9f",
+   "width": 512,
+   "height": 412,
+   "bytes": 7078
+  },
+  "russia/kion-hit-ru.png": {
+   "origin": "countries/russia/kion-hit-ru.png",
+   "sha256": "4c8704154ebfce93f6cdfc29e013fd3f13f63b2184e6eb4bcfbdc042f8dd8638",
+   "width": 512,
+   "height": 64,
+   "bytes": 7143
+  },
+  "russia/konnyy-mir-ru.png": {
+   "origin": "countries/russia/konnyy-mir-ru.png",
+   "sha256": "ec36cdd035200b9bae0d2eab59ce48647edd9ea98c83771afa589053a7642c12",
+   "width": 512,
+   "height": 379,
+   "bytes": 19125
+  },
+  "russia/kukhnya-ru.png": {
+   "origin": "countries/russia/kukhnya-ru.png",
+   "sha256": "eba05524924183f54f68d50fbab88496e0e6e04e4b17315d4bcedc1a587fed7b",
+   "width": 512,
+   "height": 129,
+   "bytes": 8589
+  },
+  "russia/kvn-tv-ru.png": {
+   "origin": "countries/russia/kvn-tv-ru.png",
+   "sha256": "5044596b47b48dff1a11a5b074f6e667adc83169b28f6c3680cd0f49ee943efc",
+   "width": 512,
+   "height": 512,
+   "bytes": 213530
+  },
+  "russia/la-minor-ru.png": {
+   "origin": "countries/russia/la-minor-ru.png",
+   "sha256": "265f241325e734a64b0393ab3db97036277f626b97717ffbc6f4ac0713eb00ad",
+   "width": 512,
+   "height": 426,
+   "bytes": 17311
+  },
+  "russia/match-arena-ru.png": {
+   "origin": "countries/russia/match-arena-ru.png",
+   "sha256": "9786a3e5f8119baea24f52d666bec75fffd7ef73c485b25b273913f7baa6b6c7",
+   "width": 512,
+   "height": 73,
+   "bytes": 3077
+  },
+  "russia/match-boets-ru.png": {
+   "origin": "countries/russia/match-boets-ru.png",
+   "sha256": "301c75ccb6ff48286668df24362eb1191b9969227a457c5ee96069894fc21843",
+   "width": 512,
+   "height": 532,
+   "bytes": 247333
+  },
+  "russia/match-futbol-1-ru.png": {
+   "origin": "countries/russia/match-futbol-1-ru.png",
+   "sha256": "5ccffaa38ac9ef6c199ed8cb8e3808f03c57344d9cc19420808b02376c6e5304",
+   "width": 512,
+   "height": 62,
+   "bytes": 3117
+  },
+  "russia/match-futbol-2-ru.png": {
+   "origin": "countries/russia/match-futbol-2-ru.png",
+   "sha256": "5c87e1066a89b60aeb33cf5a7edc38322ea7b6308b612bfba2d56d62c336547e",
+   "width": 512,
+   "height": 60,
+   "bytes": 3398
+  },
+  "russia/match-futbol-3-ru.png": {
+   "origin": "countries/russia/match-futbol-3-ru.png",
+   "sha256": "b7ef4af65a2f940a8e50f76ae883f2cec6ed9d866c30f8cd094d5dd45a480c58",
+   "width": 512,
+   "height": 60,
+   "bytes": 3405
+  },
+  "russia/match-igra-ru.png": {
+   "origin": "countries/russia/match-igra-ru.png",
+   "sha256": "2b432db45425b5c660d10d26e5253cda90ee4b1e8f49fe0c8de24370f5c4ce4c",
+   "width": 512,
+   "height": 79,
+   "bytes": 3074
+  },
+  "russia/match-planeta-ru.png": {
+   "origin": "countries/russia/match-planeta-ru.png",
+   "sha256": "28dd53cc2e3301ad8061de8e434d8a91e00bdf9b0cfe784057e76999901c7e6c",
+   "width": 512,
+   "height": 65,
+   "bytes": 2970
+  },
+  "russia/match-premier-ru.png": {
+   "origin": "countries/russia/match-premier-ru.png",
+   "sha256": "59f57a98315cadb31d577976fe4964d47007062cc3fae796511220bb9c9320da",
+   "width": 512,
+   "height": 80,
+   "bytes": 10047
+  },
+  "russia/match-ru.png": {
+   "origin": "countries/russia/match-ru.png",
+   "sha256": "6cdcc85d9726cf5a85b4db0d906f35ec3ca8a9bdb7c6f445f86eb514e2e8ce31",
+   "width": 512,
+   "height": 140,
+   "bytes": 3462
+  },
+  "russia/match-strana-ru.png": {
+   "origin": "countries/russia/match-strana-ru.png",
+   "sha256": "62d5f3853da43186af3acd5b08e5263c42bbbacda6140900542fcab7374126eb",
+   "width": 512,
+   "height": 57,
+   "bytes": 3631
+  },
+  "russia/mini-jam-ru.png": {
+   "origin": "countries/russia/mini-jam-ru.png",
+   "sha256": "6acae7e4da4d7c774c993778c5865daf632d90979d8d7bcabc5d0f14f92a92d3",
+   "width": 512,
+   "height": 224,
+   "bytes": 11181
+  },
+  "russia/muz-tv-ru.png": {
+   "origin": "countries/russia/muz-tv-ru.png",
+   "sha256": "eabcc835068591d5b1186d50ff24e0a62542f50cf4add9c273080e4a9299246d",
+   "width": 512,
+   "height": 642,
+   "bytes": 16322
+  },
+  "russia/muzyka-live-ru.png": {
+   "origin": "countries/russia/muzyka-live-ru.png",
+   "sha256": "558c262c416dbec1fe73d9b83f8a4e6d86cc22b4de14cca1f153e63aeb755c19",
+   "width": 512,
+   "height": 648,
+   "bytes": 18726
+  },
+  "russia/nostalgiya-ru.png": {
+   "origin": "countries/russia/nostalgiya-ru.png",
+   "sha256": "905edcd1484194aa9c897a473961c68ad09f9fb26034448ecc9db94f7dc3c635",
+   "width": 512,
+   "height": 121,
+   "bytes": 9842
+  },
+  "russia/ntv-hit-ru.png": {
+   "origin": "countries/russia/ntv-hit-ru.png",
+   "sha256": "952f031658b18b80ea59a95ad1eb8b86f2c8525e016586f2f5eb78f4ccd63aba",
+   "width": 512,
+   "height": 136,
+   "bytes": 2428
+  },
+  "russia/ntv-pravo-ru.png": {
+   "origin": "countries/russia/ntv-pravo-ru.png",
+   "sha256": "c97587e04a857e662d39e71015d138b54ebb8d3ed9037875c161df38d09db1a9",
+   "width": 512,
+   "height": 137,
+   "bytes": 3045
+  },
+  "russia/ntv-ru.png": {
+   "origin": "countries/russia/ntv-ru.png",
+   "sha256": "4a18a3257fd14680ff4282bbd7ea78beaf1c70cc30c49ba22dab728ae13a5360",
+   "width": 512,
+   "height": 331,
+   "bytes": 3249
+  },
+  "russia/ntv-serial-ru.png": {
+   "origin": "countries/russia/ntv-serial-ru.png",
+   "sha256": "b42c5d10334767785e6ebca19b1c9593715a5fcc6b906299668785c0fe05a9b5",
+   "width": 512,
+   "height": 159,
+   "bytes": 2372
+  },
+  "russia/ntv-stil-ru.png": {
+   "origin": "countries/russia/ntv-stil-ru.png",
+   "sha256": "cf96a3ccf196ae0d61cdf5c20f070526e438d0c15e263185fa305ca41264de54",
+   "width": 512,
+   "height": 83,
+   "bytes": 1740
+  },
+  "russia/otr-ru.png": {
+   "origin": "countries/russia/otr-ru.png",
+   "sha256": "687776302770a3eb5117ec55dd0232d1f5464f90b01eb70d65c42f8fb773caf8",
+   "width": 512,
+   "height": 180,
+   "bytes": 3872
+  },
+  "russia/plus-minus-16-ru.png": {
+   "origin": "countries/russia/plus-minus-16-ru.png",
+   "sha256": "5fe24b62bb3c50823e186dcf7588f2b578e1ea0e967b0097d75c22d4ad32dcfc",
+   "width": 512,
+   "height": 512,
+   "bytes": 17008
+  },
+  "russia/pyatnitsa-ru.png": {
+   "origin": "countries/russia/pyatnitsa-ru.png",
+   "sha256": "104a23575d1d9fa38062df116f03e8952e1ce24095bb0099fbae2541b398a0e9",
+   "width": 512,
+   "height": 208,
+   "bytes": 2871
+  },
+  "russia/russkaya-istoriya-ru.png": {
+   "origin": "countries/russia/russkaya-istoriya-ru.png",
+   "sha256": "1d0c005551aa391deb55c2b5328c70984996ebf5e022b365058b9a757f0a063d",
+   "width": 512,
+   "height": 719,
+   "bytes": 17165
+  },
+  "russia/russkaya-noch-ru.png": {
+   "origin": "countries/russia/russkaya-noch-ru.png",
+   "sha256": "3601ea8415e3546ce2dc54fe6f91cf3d4776a0f13420cb1831ac2d4845ebb050",
+   "width": 512,
+   "height": 512,
+   "bytes": 30869
+  },
+  "russia/shivi-ru.png": {
+   "origin": "countries/russia/shivi-ru.png",
+   "sha256": "927c69e83d090195d816def641609692a1108b42b691103da1f295ad2bad8d57",
+   "width": 512,
+   "height": 454,
+   "bytes": 49287
+  },
+  "russia/smile-tv-ru.png": {
+   "origin": "countries/russia/smile-tv-ru.png",
+   "sha256": "98a010439f2de5177fe31f422311d6b0ee208d5ee6b71a64ad7934bebaa677ae",
+   "width": 512,
+   "height": 248,
+   "bytes": 5752
+  },
+  "russia/solntse-ru.png": {
+   "origin": "countries/russia/solntse-ru.png",
+   "sha256": "316fcbf095109301764fdd5eed73117448460e5772869895603283233de40c9b",
+   "width": 512,
+   "height": 120,
+   "bytes": 28328
+  },
+  "russia/sony-channel-blue-ru.png": {
+   "origin": "countries/russia/sony-channel-blue-ru.png",
+   "sha256": "bae1675252c3753d4feba431ae413dfdcfd1a3978e851f2c399b70603e1335e8",
+   "width": 512,
+   "height": 591,
+   "bytes": 25350
+  },
+  "russia/sony-channel-icon-ru.png": {
+   "origin": "countries/russia/sony-channel-icon-ru.png",
+   "sha256": "d7611378c4b9591f71bde07da2117a7b3f4f4d20429fd4b3a07ded5048c5cc6a",
+   "width": 512,
+   "height": 424,
+   "bytes": 313800
+  },
+  "russia/sony-channel-ru.png": {
+   "origin": "countries/russia/sony-channel-ru.png",
+   "sha256": "45ac5483f39877a4518fd32398621d394bb0cf31dd482c66ec4ffc32ec6a8b3e",
+   "width": 512,
+   "height": 591,
+   "bytes": 358407
+  },
+  "russia/sony-sci-fi-green-ru.png": {
+   "origin": "countries/russia/sony-sci-fi-green-ru.png",
+   "sha256": "cefe9113185464684f194baebb2ce301105a79756a04a2a8aad3abcac76267c1",
+   "width": 512,
+   "height": 591,
+   "bytes": 32969
+  },
+  "russia/sony-sci-fi-icon-ru.png": {
+   "origin": "countries/russia/sony-sci-fi-icon-ru.png",
+   "sha256": "f4862015b170cada1dab3cb7d551b9ba15d2eec160fe77bfa90db8b664633f63",
+   "width": 512,
+   "height": 423,
+   "bytes": 412919
+  },
+  "russia/sony-sci-fi-ru.png": {
+   "origin": "countries/russia/sony-sci-fi-ru.png",
+   "sha256": "50323ecd81a2718b3eab9a062398a22569225d2dd0030ee6bce2958d97d8a293",
+   "width": 512,
+   "height": 590,
+   "bytes": 488902
+  },
+  "russia/sony-turbo-icon-ru.png": {
+   "origin": "countries/russia/sony-turbo-icon-ru.png",
+   "sha256": "5027350bd9b649c77d8a7f5e924035279a28cb190832851d78891eb0268b97fb",
+   "width": 512,
+   "height": 417,
+   "bytes": 260872
+  },
+  "russia/sony-turbo-red-ru.png": {
+   "origin": "countries/russia/sony-turbo-red-ru.png",
+   "sha256": "7915a6932c02a0a0ca172a8be20980be899991a9e419aa2f8d51e918cf6da042",
+   "width": 512,
+   "height": 591,
+   "bytes": 25335
+  },
+  "russia/sony-turbo-ru.png": {
+   "origin": "countries/russia/sony-turbo-ru.png",
+   "sha256": "77c062fdc88b09922340a288c5df9d498e0bf4c5e2b3e7659ca698b4b2bcb304",
+   "width": 512,
+   "height": 584,
+   "bytes": 341069
+  },
+  "russia/start-air-ru.png": {
+   "origin": "countries/russia/start-air-ru.png",
+   "sha256": "97f2fca05fa95f2e0f23960aec79b291395b4f616f5c641de35ecf352ab7115d",
+   "width": 512,
+   "height": 233,
+   "bytes": 6099
+  },
+  "russia/sts-kids-ru.png": {
+   "origin": "countries/russia/sts-kids-ru.png",
+   "sha256": "9ae469f18757e3fd8123841ec3d7d29b854d8e682565b5f6f92d460a55fcb882",
+   "width": 512,
+   "height": 135,
+   "bytes": 2924
+  },
+  "russia/sts-love-ru.png": {
+   "origin": "countries/russia/sts-love-ru.png",
+   "sha256": "cdb787588538a8d5c8d3a0d687a16bbc9c679287a61a4b2a6275d97e536b40de",
+   "width": 512,
+   "height": 71,
+   "bytes": 2702
+  },
+  "russia/sts-ru.png": {
+   "origin": "countries/russia/sts-ru.png",
+   "sha256": "da2adc61795e17d28da55293a617664f059fdf828f063c6501034b7b22c953c9",
+   "width": 512,
+   "height": 190,
+   "bytes": 2745
+  },
+  "russia/subbota-ru.png": {
+   "origin": "countries/russia/subbota-ru.png",
+   "sha256": "423969540bdfd4938a1f1186cdd7741ec54c91525c46e5c3e465a2fdb4d0de35",
+   "width": 512,
+   "height": 141,
+   "bytes": 7543
+  },
+  "russia/supergeroi-ru.png": {
+   "origin": "countries/russia/supergeroi-ru.png",
+   "sha256": "bda46af4beda6a856a58e64ff764f3db9f041c24b56cf77ea1b427866b8fab5f",
+   "width": 512,
+   "height": 517,
+   "bytes": 155211
+  },
+  "russia/svoboda-plus-ru.png": {
+   "origin": "countries/russia/svoboda-plus-ru.png",
+   "sha256": "105f9d07f30a7600899a0272924387089edbaf1356b3ff834dba8b9b6902184f",
+   "width": 512,
+   "height": 118,
+   "bytes": 7739
+  },
+  "russia/tnt-music-ru.png": {
+   "origin": "countries/russia/tnt-music-ru.png",
+   "sha256": "5b66fcec8784ee5136be1a5bc4efa312955072973cd9594c60435c65cb5dca7c",
+   "width": 512,
+   "height": 311,
+   "bytes": 8381
+  },
+  "russia/tnt-ru.png": {
+   "origin": "countries/russia/tnt-ru.png",
+   "sha256": "ade173e0d336eb40e15dd0ba871b9bcaedd0dacfba44951225ad45ab8a257817",
+   "width": 512,
+   "height": 169,
+   "bytes": 75732
+  },
+  "russia/tnt4-ru.png": {
+   "origin": "countries/russia/tnt4-ru.png",
+   "sha256": "13996cc614b8a3e61bfea008a005087ef03e1c747a4c8cba7376d64cf8b65217",
+   "width": 512,
+   "height": 129,
+   "bytes": 44442
+  },
+  "russia/tv3_1-ru.png": {
+   "origin": "countries/russia/tv3_1-ru.png",
+   "sha256": "419c89400b672440f6d0fbe21f44746e8bbcb5e935dd3825115c6c50344be130",
+   "width": 512,
+   "height": 439,
+   "bytes": 9641
+  },
+  "russia/viju-explore-ru.png": {
+   "origin": "countries/russia/viju-explore-ru.png",
+   "sha256": "6085f0c40b9d29a8b88be83bb723e3f86fdbdff8daa5288f59e3ae32f5d574ff",
+   "width": 512,
+   "height": 114,
+   "bytes": 2954
+  },
+  "russia/viju-history-ru.png": {
+   "origin": "countries/russia/viju-history-ru.png",
+   "sha256": "b127638ee7094c1f778d73b1a2c83e93c99d395a2e84989b725767f5fbf8d346",
+   "width": 512,
+   "height": 117,
+   "bytes": 2930
+  },
+  "russia/viju-nature-ru.png": {
+   "origin": "countries/russia/viju-nature-ru.png",
+   "sha256": "4e9a555e8591b7214bc033721432aba281996e2c4a69590b6eae536e26889020",
+   "width": 512,
+   "height": 123,
+   "bytes": 2891
+  },
+  "russia/viju-plus-comedy-ru.png": {
+   "origin": "countries/russia/viju-plus-comedy-ru.png",
+   "sha256": "fbd78a25c3087109ae8624ac4d3226b159700ae0e8f1ab72ccce2d451a984129",
+   "width": 512,
+   "height": 106,
+   "bytes": 2891
+  },
+  "russia/viju-plus-megahit-ru.png": {
+   "origin": "countries/russia/viju-plus-megahit-ru.png",
+   "sha256": "fbebd20618bceb82a778d61e600693a12983b80fa2fec10dcac8bfd7cf0b72c6",
+   "width": 512,
+   "height": 106,
+   "bytes": 2730
+  },
+  "russia/viju-plus-planet-ru.png": {
+   "origin": "countries/russia/viju-plus-planet-ru.png",
+   "sha256": "9c74e13c829272826d03dce43b38a347a22dbe8febd686d20cc8063c5520ff13",
+   "width": 512,
+   "height": 126,
+   "bytes": 2828
+  },
+  "russia/viju-plus-premiere-ru.png": {
+   "origin": "countries/russia/viju-plus-premiere-ru.png",
+   "sha256": "7989026c2a45d4453a6a0b6718ae944b78fe5a16d5318330b6e1f06924c4afa5",
+   "width": 512,
+   "height": 101,
+   "bytes": 2609
+  },
+  "russia/viju-plus-serial-ru.png": {
+   "origin": "countries/russia/viju-plus-serial-ru.png",
+   "sha256": "9a372b0dc6b03814f48dedc5b30cc39b1e259da58effe6713c762fee32dbca06",
+   "width": 512,
+   "height": 141,
+   "bytes": 2959
+  },
+  "russia/viju-plus-sport-ru.png": {
+   "origin": "countries/russia/viju-plus-sport-ru.png",
+   "sha256": "9cc7312f87a2ac12f293a45e4b8b48e8195246ffeb5c71ed9b4148fe1238bd5c",
+   "width": 512,
+   "height": 136,
+   "bytes": 2961
+  },
+  "russia/viju-tv1000-action-ru.png": {
+   "origin": "countries/russia/viju-tv1000-action-ru.png",
+   "sha256": "f999580804ae8eeb5f5067d7b2467b5bcbff112b77554f2b7640be399ffca81b",
+   "width": 512,
+   "height": 122,
+   "bytes": 3847
+  },
+  "russia/viju-tv1000-novella-ru.png": {
+   "origin": "countries/russia/viju-tv1000-novella-ru.png",
+   "sha256": "84b05da9abf89de61aed14fe53b10eb2e32023bb988f727d7fcb21c08b34a2a3",
+   "width": 512,
+   "height": 122,
+   "bytes": 4260
+  },
+  "russia/viju-tv1000-ru.png": {
+   "origin": "countries/russia/viju-tv1000-ru.png",
+   "sha256": "03ece35195f677ae03986bbabf720ad055ae7da172b53da7eba59eb84d4b48c6",
+   "width": 512,
+   "height": 122,
+   "bytes": 3214
+  },
+  "russia/viju-tv1000-russkoe-ru.png": {
+   "origin": "countries/russia/viju-tv1000-russkoe-ru.png",
+   "sha256": "0ad716ac1867da589d21ba727eb07869ab21e078717017d84c019048227f613a",
+   "width": 512,
+   "height": 125,
+   "bytes": 4491
+  },
+  "russia/zee-tv-ru.png": {
+   "origin": "countries/russia/zee-tv-ru.png",
+   "sha256": "6618c09a799be8e9e18fd55faae923e54852162c0fe01dad0a412f5fb6c07f5f",
+   "width": 512,
+   "height": 336,
+   "bytes": 19425
+  },
+  "russia/zhara-ru.png": {
+   "origin": "countries/russia/zhara-ru.png",
+   "sha256": "2984bb481f6e4d07bafacba0745a392aaad0256a2ff6d2fb7226969772832dfd",
+   "width": 512,
+   "height": 240,
+   "bytes": 14390
+  },
+  "russia/zvezda-plus-ru.png": {
+   "origin": "countries/russia/zvezda-plus-ru.png",
+   "sha256": "15c4d2d054317bf0ec5b51e2201aed172ea1b73f5a766be429fcd87b1dd5407a",
+   "width": 512,
+   "height": 482,
+   "bytes": 33977
+  }
+ },
+ "aliases": {
+  "international/extreme-sports-channel-int.png": [
+   "Extreme Sports",
+   "Extreme Sports Channel",
+   "Extreme Sports HD"
+  ],
+  "international/fashion-tv-int.png": [
+   "Fashion TV",
+   "FashionTV",
+   "Fashion TV HD"
+  ],
+  "international/rt-documentary-int.png": [
+   "RT Documentary",
+   "RT Documentary HD",
+   "RTД",
+   "RT Doc"
+  ],
+  "russia/2x2-ru.png": [
+   "2x2",
+   "2х2"
+  ],
+  "russia/365-dney-ru.png": [
+   "365 Дней",
+   "365 дней",
+   "365 Дней HD"
+  ],
+  "russia/auto-plus-ru.png": [
+   "Авто Плюс",
+   "Автоплюс",
+   "Авто Плюс HD"
+  ],
+  "russia/boks-tv-ru.png": [
+   "Бокс ТВ",
+   "Бокс ТВ HD"
+  ],
+  "russia/bridge-ru.png": [
+   "BRIDGE",
+   "BRIDGE HD"
+  ],
+  "russia/channel-5-ru.png": [
+   "5 канал",
+   "Пятый канал",
+   "5 канал HD"
+  ],
+  "russia/channel-one-ru.png": [
+   "Первый канал",
+   "Первый канал HD",
+   "Первый"
+  ],
+  "russia/che-ru.png": [
+   "ЧЕ",
+   "Че!"
+  ],
+  "russia/domashniy-ru.png": [
+   "Домашний",
+   "Домашний HD"
+  ],
+  "russia/fon-music-ru.png": [
+   "FON Music",
+   "FON Music HD"
+  ],
+  "russia/kanal-disney-ru.png": [
+   "Канал Disney",
+   "Disney",
+   "Disney Channel"
+  ],
+  "russia/karusel-ru.png": [
+   "Карусель",
+   "Карусель HD"
+  ],
+  "russia/khl-prime-ru.png": [
+   "KHL Prime",
+   "КХЛ Прайм",
+   "KHL Prime HD"
+  ],
+  "russia/khl-ru.png": [
+   "KHL",
+   "КХЛ",
+   "KHL HD"
+  ],
+  "russia/kukhnya-ru.png": [
+   "Кухня ТВ",
+   "Кухня",
+   "Кухня HD"
+  ],
+  "russia/match-arena-ru.png": [
+   "МАТЧ! АРЕНА",
+   "МАТЧ! АРЕНА HD",
+   "Матч! Арена"
+  ],
+  "russia/match-boets-ru.png": [
+   "МАТЧ! БОЕЦ",
+   "МАТЧ! БОЕЦ HD",
+   "Матч! Боец"
+  ],
+  "russia/match-futbol-1-ru.png": [
+   "МАТЧ! ФУТБОЛ 1",
+   "МАТЧ! ФУТБОЛ 1 HD",
+   "Матч! Футбол 1"
+  ],
+  "russia/match-futbol-2-ru.png": [
+   "МАТЧ! ФУТБОЛ 2",
+   "МАТЧ! ФУТБОЛ 2 HD",
+   "Матч! Футбол 2"
+  ],
+  "russia/match-futbol-3-ru.png": [
+   "МАТЧ! ФУТБОЛ 3",
+   "МАТЧ! ФУТБОЛ 3 HD",
+   "Матч! Футбол 3"
+  ],
+  "russia/match-igra-ru.png": [
+   "МАТЧ! ИГРА",
+   "МАТЧ! ИГРА HD",
+   "Матч! Игра"
+  ],
+  "russia/match-planeta-ru.png": [
+   "МАТЧ! ПЛАНЕТА",
+   "Матч! Планета"
+  ],
+  "russia/match-premier-ru.png": [
+   "МАТЧ! ПРЕМЬЕР",
+   "Матч! Премьер"
+  ],
+  "russia/match-ru.png": [
+   "Матч ТВ",
+   "МАТЧ ТВ",
+   "Матч! ТВ",
+   "Матч!",
+   "Матч ТВ HD"
+  ],
+  "russia/match-strana-ru.png": [
+   "МАТЧ! СТРАНА",
+   "Матч! Страна"
+  ],
+  "russia/mini-jam-ru.png": [
+   "Mini Jam",
+   "Мини Джем"
+  ],
+  "russia/muz-tv-ru.png": [
+   "Муз-ТВ",
+   "МУЗ-ТВ",
+   "Муз ТВ"
+  ],
+  "russia/muzyka-live-ru.png": [
+   "МУЗЫКА LIVE",
+   "Музыка Live",
+   "МУЗЫКА LIVE HD"
+  ],
+  "russia/nostalgiya-ru.png": [
+   "Ностальгия",
+   "Ностальгия ТВ"
+  ],
+  "russia/ntv-hit-ru.png": [
+   "НТВ-ХИТ",
+   "НТВ ХИТ",
+   "НТВ-Хит"
+  ],
+  "russia/ntv-pravo-ru.png": [
+   "НТВ Право",
+   "НТВ-ПРАВО",
+   "НТВ Право HD"
+  ],
+  "russia/ntv-ru.png": [
+   "НТВ",
+   "НТВ HD"
+  ],
+  "russia/ntv-serial-ru.png": [
+   "НТВ Сериал",
+   "НТВ-СЕРИАЛ",
+   "НТВ Сериал HD"
+  ],
+  "russia/ntv-stil-ru.png": [
+   "НТВ Стиль",
+   "НТВ-СТИЛЬ",
+   "НТВ Стиль HD"
+  ],
+  "russia/otr-ru.png": [
+   "ОТР",
+   "ОТР HD"
+  ],
+  "russia/pyatnitsa-ru.png": [
+   "Пятница",
+   "Пятница!",
+   "Пятница HD"
+  ],
+  "russia/russkaya-istoriya-ru.png": [
+   "Русская история"
+  ],
+  "russia/russkaya-noch-ru.png": [
+   "Русская ночь"
+  ],
+  "russia/solntse-ru.png": [
+   "Солнце",
+   "Солнце HD"
+  ],
+  "russia/sts-kids-ru.png": [
+   "СТС Kids",
+   "СТС Kids HD"
+  ],
+  "russia/sts-love-ru.png": [
+   "СТС Love",
+   "СТС Love HD"
+  ],
+  "russia/sts-ru.png": [
+   "СТС",
+   "СТС HD"
+  ],
+  "russia/subbota-ru.png": [
+   "Суббота!",
+   "Суббота",
+   "Суббота HD"
+  ],
+  "russia/supergeroi-ru.png": [
+   "Супергерои",
+   "СуперГерои"
+  ],
+  "russia/tnt-music-ru.png": [
+   "ТНТ Music",
+   "ТНТ MUSIC",
+   "ТНТ Музыка"
+  ],
+  "russia/tnt-ru.png": [
+   "ТНТ",
+   "ТНТ HD"
+  ],
+  "russia/tnt4-ru.png": [
+   "ТНТ4",
+   "ТНТ4 HD",
+   "ТНТ-4"
+  ],
+  "russia/tv3_1-ru.png": [
+   "ТВ-3",
+   "ТВ3",
+   "ТВ-3 HD"
+  ],
+  "russia/viju-explore-ru.png": [
+   "viju Explore",
+   "viju Explore HD"
+  ],
+  "russia/viju-history-ru.png": [
+   "viju History",
+   "viju History HD"
+  ],
+  "russia/viju-nature-ru.png": [
+   "viju Nature",
+   "viju Nature HD"
+  ],
+  "russia/viju-plus-comedy-ru.png": [
+   "viju+ Comedy"
+  ],
+  "russia/viju-plus-megahit-ru.png": [
+   "viju+ Megahit"
+  ],
+  "russia/viju-plus-planet-ru.png": [
+   "viju+ Planet"
+  ],
+  "russia/viju-plus-premiere-ru.png": [
+   "viju+ Premiere"
+  ],
+  "russia/viju-plus-serial-ru.png": [
+   "viju+ Serial"
+  ],
+  "russia/viju-plus-sport-ru.png": [
+   "viju+ Sport",
+   "viju+ Sport HD",
+   "viju Sport"
+  ],
+  "russia/viju-tv1000-action-ru.png": [
+   "viju TV1000 Action",
+   "viju TV1000 Action HD"
+  ],
+  "russia/viju-tv1000-novella-ru.png": [
+   "viju TV1000 новелла"
+  ],
+  "russia/viju-tv1000-ru.png": [
+   "viju TV1000",
+   "viju TV1000 HD"
+  ],
+  "russia/viju-tv1000-russkoe-ru.png": [
+   "viju TV1000 Русское",
+   "viju TV1000 русское"
+  ],
+  "russia/zee-tv-ru.png": [
+   "Zee TV",
+   "Зи ТВ"
+  ],
+  "russia/zhara-ru.png": [
+   "ЖАРА",
+   "ЖАРА HD",
+   "Жара"
+  ],
+  "russia/zvezda-plus-ru.png": [
+   "Звезда Плюс",
+   "Звезда+",
+   "Звезда Плюс HD"
+  ]
+ }
+}

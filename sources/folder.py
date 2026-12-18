@@ -8,6 +8,7 @@ from pathlib import Path
 from event_writer import events
 from .bumper import ensure_bumper
 from frozen_utils import ffmpeg_path
+from video_encoder import encoder_pix_fmt, overlay_video_graph, video_encode_args
 
 
 def _quote_path(p: Path | str) -> str:
@@ -88,19 +89,15 @@ class FolderSource:
         # overlay check upfront: -vf must be skipped if -filter_complex will be used
         from overlays import overlay_forces_encode as _ofe
         _use_overlay = _ofe(c)
+        if _use_overlay:
+            strategy = "encode"
 
         if strategy == "copy":
             cmd += ["-c", "copy"]
         elif strategy == "encode":
             if not _use_overlay:
-                cmd += ["-vf", "scale='min(1280,iw)':-2,format=nv12"]
-            cmd += [
-                "-c:v", "h264_qsv", "-preset", "veryfast",
-                "-profile:v", "main",
-                "-pix_fmt", "nv12", "-b:v", "2000k", "-maxrate", "2500k",
-                "-bufsize", "5000k", "-g", "50",
-                "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
-            ]
+                cmd += ["-vf", f"scale='min(1280,iw)':-2,format={encoder_pix_fmt()}"]
+            cmd += video_encode_args()
         elif strategy == "copy_video":
             cmd += [
                 "-c:v", "copy",
@@ -109,23 +106,11 @@ class FolderSource:
         else:  # auto
             cmd += ["-c", "copy"]
 
-        from overlays import (build_overlay_filter, overlay_output_args,
-                              overlay_forces_encode)
-        if overlay_forces_encode(c):
-            if "-c" in cmd and cmd[cmd.index("-c") + 1] == "copy":
-                i = cmd.index("-c")
-                cmd[i:i + 2] = [
-                    "-c:v", "h264_qsv", "-preset", "veryfast",
-                    "-profile:v", "main",
-                    "-pix_fmt", "nv12", "-b:v", "2000k", "-maxrate", "2500k",
-                    "-bufsize", "5000k", "-g", "50",
-                    "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
-                ]
+        from overlays import build_overlay_filter, overlay_output_args
+        if _use_overlay:
             overlay = build_overlay_filter(c)
             if overlay:
-                # QSV needs nv12; add format conversion at end of filter graph
-                overlay = overlay.replace("[vout]", "[vout_qsv]") + "; [vout_qsv]format=nv12[vout]"
-                cmd += ["-filter_complex", overlay]
+                cmd += ["-filter_complex", overlay_video_graph(overlay)]
                 cmd += overlay_output_args()
 
         if output == "multicast":

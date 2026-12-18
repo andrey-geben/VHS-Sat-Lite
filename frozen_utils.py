@@ -1,4 +1,4 @@
-"""Path resolution that works both as script and as frozen .exe.
+"""Path resolution that works both as script and as frozen .exe, on Windows and Linux.
 
 - APP_ROOT:      writable — next to the .exe, or project root in dev.
                  Everything that must persist (config.yaml, data/, logs/)
@@ -7,7 +7,8 @@
                  templates/ and static/ live here.
 
 find_tool(): looks for a bundled bin/<name>[.exe] next to the app first,
-then falls back to PATH.
+then falls back to PATH. On Linux the packaged Windows .exe files are
+absent, so the system ffmpeg/ffprobe (e.g. /usr/bin/ffmpeg) are used.
 """
 from __future__ import annotations
 
@@ -39,21 +40,30 @@ def resolve_path(p: str | Path) -> Path:
     return path if path.is_absolute() else APP_ROOT / path
 
 
+def _bundled_tool(name: str) -> Path:
+    exe = ".exe" if sys.platform == "win32" else ""
+    return APP_ROOT / "bin" / f"{name}{exe}"
+
+
 def find_tool(name: str) -> str | None:
     """Locate ffmpeg/ffprobe: bundled bin/ first, then PATH."""
-    exe = ".exe" if sys.platform == "win32" else ""
-    bundled = APP_ROOT / "bin" / f"{name}{exe}"
+    bundled = _bundled_tool(name)
     if bundled.is_file():
         return str(bundled)
     return shutil.which(name)
 
 
 def detect_lite_tools() -> dict[str, str | None]:
-    """Tools used by the Windows Lite edition."""
+    """Tools used by the Lite edition."""
     return {"ffmpeg": find_tool("ffmpeg"), "ffprobe": find_tool("ffprobe")}
 
+
+def _tool_path(name: str) -> str:
+    return find_tool(name) or str(_bundled_tool(name))
+
+
 def ffmpeg_path() -> str:
-    return str(APP_ROOT / "bin" / "ffmpeg.exe")
+    return _tool_path("ffmpeg")
 
 def ffprobe_path() -> str:
-    return str(APP_ROOT / "bin" / "ffprobe.exe")
+    return _tool_path("ffprobe")

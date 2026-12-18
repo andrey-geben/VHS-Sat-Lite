@@ -27,7 +27,7 @@ DEFAULTS: dict[str, Any] = {
         "secret_key": "",
     },
     "about": {
-        "version": "1.1.0",
+        "version": "1.2.0",
         "author": "Andrew Genben",
         "contact": "",
         "repo_url": "",
@@ -49,6 +49,27 @@ DEFAULTS: dict[str, Any] = {
         "title": "Домашнее ТВ",
         "playlist_token": "",
     },
+    "discovery": {
+        "enabled": True,
+        "port": 45678,
+        "interval_sec": 2.0,
+        "advertise_host": "",
+    },
+    "limits": {
+        # dexp: Wi-Fi принимает ~90 Мбит/с; 22 первых канала = ~82 Мбит/с и стабильны.
+        # Без сети/на мощном сервере лимит можно поднять; 0 отключает ограничение.
+        "max_running_channels": 22,
+    },
+    "on_demand": {
+        # Каналы запускаются при первом GET HLS и останавливаются после простоя.
+        # 90 с — период, в течение которого LIVE сохраняется после паузы/переключения.
+        "enabled": True,
+        "idle_timeout_sec": 90.0,
+        "poll_interval_sec": 2.0,
+        # Сколько первый HLS-запрос ждёт реальный manifest с сегментами.
+        # Не отдаём ExoPlayer пустой плейлист: он может залипнуть без кадров.
+        "startup_wait_sec": 20.0,
+    },
     "security": {
         "auth_enabled": True,
         "users": [],
@@ -58,8 +79,29 @@ DEFAULTS: dict[str, Any] = {
     "database": {"path": "data/vhs-sat.db"},
     "logging": {"events_file": "logs/events.jsonl", "level": "INFO"},
     "recordings": {"enabled": False, "directory": "recordings"},
+    "local_media": {
+        # Managed media library for folder channels: picker, upload, subfolders.
+        "root": "media",
+        # Maximum total size of one upload request (all files together).
+        "max_upload_mb": 32768,
+    },
     "hls": {"enabled": True, "directory": "data/hls", "public": True},
     "bumpers": {"directory": "data/bumpers"},
+    # Built-in AI engineer. Local diagnostics work without any model. When a
+    # model is enabled, allow_changes explicitly unlocks backed-up/audited code
+    # and settings edits; secrets stay in config.yaml and are never returned.
+    "ai": {
+        "enabled": False,
+        "provider": "openai",
+        "base_url": "https://api.openai.com/v1",
+        "model": "",
+        "api_key": "",
+        "max_tokens": 2500,
+        "temperature": 0.2,
+        "timeout_sec": 90,
+        "max_tool_rounds": 8,
+        "allow_changes": False,
+    },
 }
 
 

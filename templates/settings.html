@@ -103,6 +103,15 @@
 </section>
 
 <section class="card">
+  <h2>AI‑инженер</h2>
+  <p class="muted small">
+    Встроенный помощник: диагностика без модели, а с настроенной моделью —
+    инструменты чтения/изменения кода и настроек с резервными копиями и аудитом.
+  </p>
+  <p><a href="{{ url_for('assistant.assistant_page') }}">Открыть настройки и чат AI‑инженера →</a></p>
+</section>
+
+<section class="card">
   <h2>Смена пароля</h2>
   {% if current_user %}
     <form method="post" action="{{ url_for('settings.settings_password') }}">

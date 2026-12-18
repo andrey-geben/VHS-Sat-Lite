@@ -493,7 +493,7 @@ def set_channel_running(channel_id: int, running: bool, error: str | None = None
 def get_running_channel_ids() -> list[int]:
     with get_db() as conn:
         rows = conn.execute(
-            "SELECT channel_id FROM channel_state WHERE running = 1"
+            "SELECT channel_id FROM channel_state WHERE running = 1 ORDER BY channel_id"
         ).fetchall()
     return [r[0] for r in rows]
 

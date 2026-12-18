@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}AI‑инженер — {{ title }}{% endblock %}
+{% block content %}
+<div class="ai-page">
+  <header class="ai-hero">
+    <div class="ai-hero-mark" aria-hidden="true"><span>AI</span></div>
+    <div class="ai-hero-text">
+      <h1>AI‑инженер <span class="ai-exp">встроенный помощник</span></h1>
+      <p>Анализ системы и логов без модели. С подключённой моделью — чтение и изменение кода платформы, настройка сервера, проверка тестов и откат изменений.</p>
+    </div>
+    <div class="ai-hero-status" id="ai-hero-status">
+      <span class="ai-dot"></span><span id="ai-hero-status-text">Локальный режим</span>
+    </div>
+  </header>
+
+  <div class="ai-layout">
+    <section class="ai-chat-card" aria-label="Чат с AI-инженером">
+      <div class="ai-chat-top">
+        <div class="ai-mode-switch" role="group" aria-label="Режим ассистента">
+          <button type="button" class="ai-mode-btn is-active" id="ai-mode-local" aria-pressed="true">
+            <span class="ai-mode-icon">◈</span>
+            <span><b>Диагностика</b><small>без модели · локально</small></span>
+          </button>
+          <button type="button" class="ai-mode-btn" id="ai-mode-model" aria-pressed="false"
+                  {% if not ai_settings.configured %}disabled{% endif %}>
+            <span class="ai-mode-icon">✦</span>
+            <span><b>AI‑инженер</b><small id="ai-mode-model-hint">{% if ai_settings.configured %}{{ ai_settings.model }}{% else %}подключите модель{% endif %}</small></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="ai-messages" class="ai-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+      <div class="ai-quick" id="ai-quick" aria-label="Быстрые вопросы">
+        {% for prompt in suggestions %}
+          <button type="button" class="ai-chip" data-ai-prompt="{{ prompt }}">{{ prompt }}</button>
+        {% endfor %}
+      </div>
+
+      <form id="ai-form" class="ai-composer" autocomplete="off">
+        <label for="ai-input" class="ai-sr-only">Вопрос или задача AI‑инженеру</label>
+        <textarea id="ai-input" rows="2" maxlength="8000"
+                  placeholder="Например: проверь систему и объясни, почему каналы не запускаются…"></textarea>
+        <div class="ai-composer-foot">
+          <span id="ai-composer-hint">Локальная диагностика обращается только к этому серверу.</span>
+          <button type="submit" id="ai-send" class="ai-send-btn"><span id="ai-send-text">Спросить</span><span aria-hidden="true">➜</span></button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="ai-side">
+      <section class="ai-card ai-settings-card">
+        <div class="ai-card-title"><span>Подключение модели</span><span class="ai-state-pill" id="ai-settings-state">локально</span></div>
+        <p class="ai-note" id="ai-settings-summary">Модель не подключена. Доступны все локальные диагностики — без API-ключа и передачи данных наружу.</p>
+        <details id="ai-settings-details" {% if not ai_settings.configured %}open{% endif %}>
+          <summary>Настроить провайдера и доступ</summary>
+          <form id="ai-settings-form" autocomplete="off">
+            <label>Протокол API
+              <select id="ai-provider" name="provider">
+                {% for key, p in ai_providers.items() %}
+                  <option value="{{ key }}" {% if ai_settings.provider == key %}selected{% endif %}>{{ p.label }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <div class="ai-presets" id="ai-presets" aria-label="Быстрый выбор провайдера">
+              {% for p in ai_presets %}
+                <button type="button" class="ai-preset" data-ai-preset="{{ p.id }}" title="{{ p.hint }}">{{ p.label }}</button>
+              {% endfor %}
+            </div>
+            <label>Base URL API
+              <input id="ai-base-url" name="base_url" type="url" spellcheck="false"
+                     placeholder="https://api.example.com/v1" required>
+            </label>
+            <p class="ai-field-hint" id="ai-provider-hint"></p>
+            <label>Модель
+              <input id="ai-model" name="model" type="text" spellcheck="false"
+                     list="ai-model-suggestions" placeholder="имя модели у выбранного провайдера">
+              <datalist id="ai-model-suggestions">
+                <option value="gpt-4.1-mini"></option>
+                <option value="claude-sonnet-4-20250514"></option>
+                <option value="deepseek-chat"></option>
+                <option value="openai/gpt-4.1-mini"></option>
+                <option value="qwen2.5-coder:7b"></option>
+              </datalist>
+            </label>
+            <label>API‑ключ
+              <input id="ai-api-key" name="api_key" type="password" autocomplete="new-password"
+                     spellcheck="false" placeholder="{% if ai_settings.has_api_key %}Ключ сохранён. Пусто — не менять{% else %}необязателен для локальной модели{% endif %}">
+            </label>
+            <label class="checkbox-label ai-check"><input id="ai-clear-key" type="checkbox"><span>Удалить сохранённый ключ</span></label>
+            <label class="checkbox-label ai-check"><input id="ai-enabled" type="checkbox" {% if ai_settings.enabled %}checked{% endif %}><span>Использовать подключённую модель</span></label>
+            <label class="checkbox-label ai-check ai-check-strong">
+              <input id="ai-allow-changes" type="checkbox" {% if ai_settings.allow_changes %}checked{% endif %}>
+              <span>Разрешить модели изменять код и настройки сервера
+                <small>Каждая запись — с резервной копией, проверкой синтаксиса и аудитом. Файлы безопасности, секреты и тесты защищены.</small>
+              </span>
+            </label>
+            <details class="ai-advanced">
+              <summary>Дополнительные параметры</summary>
+              <div class="ai-advanced-grid">
+                <label>Max tokens<input id="ai-max-tokens" type="number" min="64" max="32768"></label>
+                <label>Temperature<input id="ai-temperature" type="number" min="0" max="2" step="0.05"></label>
+                <label>Timeout, с<input id="ai-timeout" type="number" min="5" max="300"></label>
+                <label>Макс. шагов<input id="ai-max-rounds" type="number" min="1" max="12"></label>
+              </div>
+            </details>
+            <div class="ai-form-actions">
+              <button type="submit" class="ai-primary-btn" id="ai-save-settings">Сохранить</button>
+              <button type="button" class="ai-secondary-btn" id="ai-test-provider">Проверить связь</button>
+            </div>
+            <div id="ai-settings-status" class="ai-settings-status" role="status"></div>
+          </form>
+        </details>
+      </section>
+
+      <section class="ai-card ai-guardrails">
+        <div class="ai-card-title"><span>Как это работает</span></div>
+        <ul>
+          <li><b>Без модели.</b> Читает ресурсы, журнал событий, каналы и конфиг только для просмотра. Ничего не отправляет наружу.</li>
+          <li><b>С моделью.</b> Запросы и нужный контекст уходят выбранному вами провайдеру. Модель получает инструменты только при включённом доступе к изменениям.</li>
+          <li><b>Изменения.</b> Автобэкап, проверка Python/Jinja/YAML/JSON, изолированные тесты, аудит. Можно откатить кнопкой ниже.</li>
+          <li><b>Защищено.</b> API‑ключи, пароли и <code>secret_key</code> скрыты; <code>auth.py</code>, <code>csrf.py</code>, код самого ассистента и тесты не редактируются моделью.</li>
+        </ul>
+        <div class="ai-restart-row">
+          <button type="button" class="ai-secondary-btn" id="ai-restart">↻ Перезапустить сервис</button>
+          <span id="ai-restart-status" role="status"></span>
+        </div>
+      </section>
+
+      <section class="ai-card ai-history">
+        <div class="ai-card-title"><span>История изменений</span><button type="button" class="ai-link-btn" id="ai-refresh-history">Обновить</button></div>
+        <div id="ai-backups-list" class="ai-backups"></div>
+        <details class="ai-audit-details">
+          <summary>Журнал действий</summary>
+          <div id="ai-audit-list" class="ai-audit"></div>
+        </details>
+      </section>
+    </aside>
+  </div>
+</div>
+<script id="ai-bootstrap" type="application/json">{{ {"settings": ai_settings, "providers": ai_providers, "presets": ai_presets, "suggestions": suggestions, "audit": audit, "backups": backups}|tojson }}</script>
+<script src="{{ url_for('static', filename='assistant.js') }}" defer></script>
+{% endblock %}

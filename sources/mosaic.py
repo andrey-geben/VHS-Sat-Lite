@@ -11,6 +11,8 @@ import platform
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
+from frozen_utils import ffmpeg_path
+
 
 def _merge_auth(url: str, user: str, password: str) -> str:
     if not user and not password:
@@ -86,7 +88,7 @@ class MosaicSource:
         cols, rows, cell_w, cell_h, total = _plan_grid(n)
         layout = _build_xstack_layout(cols, rows)
 
-        cmd = ["ffmpeg", "-hide_banner", "-loglevel", "warning",
+        cmd = [ffmpeg_path(), "-hide_banner", "-loglevel", "warning",
                "-progress", "pipe:1", "-nostats"]
 
         # --- video inputs ---

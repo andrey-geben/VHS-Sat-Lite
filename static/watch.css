@@ -47,6 +47,11 @@ body.viewer-body:hover { cursor: default; }
   position: absolute; top: 0.6rem; right: 1rem;
   font-size: 1.8rem; font-weight: 700; color: #4aa3e0;
 }
+.watch-logo {
+  display: block; max-width: 150px; max-height: 54px; width: auto; height: auto;
+  object-fit: contain; object-position: left center; margin-bottom: 0.9rem;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.35));
+}
 .watch-name { font-size: 2rem; font-weight: 700; line-height: 1.15; margin-right: 2rem; }
 .watch-status { font-size: 0.95rem; letter-spacing: 0.08em; color: #2ecc71; font-weight: 600; }
 .watch-card.off .watch-status { color: #888; }
@@ -389,4 +394,109 @@ body.viewer-body:hover { cursor: default; }
 @media (max-width: 700px) {
   .download-info { flex-direction: column; align-items: flex-start; }
   .download-banner { flex-direction: column; text-align: center; }
+}
+
+/* On-demand channels: available in the grid, started by the first HLS request. */
+.watch-card.on-demand { border-left: 6px solid #4aa3e0; }
+.watch-card.on-demand .watch-status { color: #4aa3e0; font-size: 0.86rem; }
+.menu-status.on-demand { color: #4aa3e0; }
+
+/* ============ web player fullscreen ============ */
+.player-control-btn {
+  position: absolute; right: 1rem; bottom: 1rem; z-index: 16;
+  display: flex; align-items: center; gap: .48rem;
+  appearance: none; border: 1px solid rgba(255,255,255,.24);
+  border-radius: 999px; padding: .55rem .9rem;
+  background: rgba(10,20,28,.7); color: #f1f7fb;
+  font: 600 .9rem/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer; opacity: .78;
+  backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+  box-shadow: 0 4px 18px rgba(0,0,0,.28);
+  transition: opacity .16s ease, background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.player-control-btn:hover, .player-control-btn:focus-visible {
+  opacity: 1; background: rgba(24,72,105,.94); border-color: #4aa3e0;
+  outline: 2px solid #4aa3e0; outline-offset: 2px; transform: translateY(-1px);
+}
+.player-control-btn:active { transform: translateY(0); }
+.player-control-btn .fs-icon {
+  width: 1.15rem; height: 1.15rem; display: block; flex: 0 0 auto;
+  fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.player-control-btn .icon-exit { display: none; }
+.player-control-btn.is-fullscreen .icon-enter { display: none; }
+.player-control-btn.is-fullscreen .icon-exit { display: block; }
+.player-control-btn.is-fullscreen { background: rgba(9,20,31,.58); }
+.player-wrap:fullscreen .player-control-btn,
+.player-wrap.pseudo-fullscreen .player-control-btn { opacity: .52; }
+.player-wrap:fullscreen .player-control-btn:hover,
+.player-wrap:fullscreen .player-control-btn:focus-visible,
+.player-wrap.pseudo-fullscreen .player-control-btn:hover,
+.player-wrap.pseudo-fullscreen .player-control-btn:focus-visible { opacity: 1; }
+
+/* Keep toasts clear of the fullscreen button in the bottom-right corner. */
+.player-wrap .toast { bottom: 4.8rem; right: 1.1rem; }
+
+.player-wrap:fullscreen {
+  position: fixed; inset: 0; z-index: 900;
+  width: 100vw; height: 100vh; min-height: 100vh;
+  max-width: none; max-height: none; margin: 0; padding: 0;
+  background: #000; border-radius: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.player-wrap:-webkit-full-screen {
+  position: fixed; inset: 0; z-index: 900;
+  width: 100vw; height: 100vh; min-height: 100vh;
+  max-width: none; max-height: none; margin: 0; padding: 0;
+  background: #000; border-radius: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.player-wrap:-moz-full-screen {
+  position: fixed; inset: 0; z-index: 900;
+  width: 100vw; height: 100vh; min-height: 100vh;
+  max-width: none; max-height: none; margin: 0; padding: 0;
+  background: #000; border-radius: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.player-wrap:-ms-fullscreen {
+  position: fixed; inset: 0; z-index: 900;
+  width: 100vw; height: 100vh; min-height: 100vh;
+  max-width: none; max-height: none; margin: 0; padding: 0;
+  background: #000; border-radius: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.player-wrap.pseudo-fullscreen {
+  position: fixed; inset: 0; z-index: 900;
+  width: 100vw; height: 100vh; min-height: 100vh;
+  max-width: none; max-height: none; margin: 0; padding: 0;
+  background: #000; border-radius: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.player-wrap:fullscreen #player {
+  width: 100vw; height: 100vh; max-width: none; max-height: none;
+  object-fit: contain; background: #000;
+}
+.player-wrap:-webkit-full-screen #player {
+  width: 100vw; height: 100vh; max-width: none; max-height: none;
+  object-fit: contain; background: #000;
+}
+.player-wrap:-moz-full-screen #player {
+  width: 100vw; height: 100vh; max-width: none; max-height: none;
+  object-fit: contain; background: #000;
+}
+.player-wrap:-ms-fullscreen #player {
+  width: 100vw; height: 100vh; max-width: none; max-height: none;
+  object-fit: contain; background: #000;
+}
+.player-wrap.pseudo-fullscreen #player {
+  width: 100vw; height: 100vh; max-width: none; max-height: none;
+  object-fit: contain; background: #000;
+}
+.player-wrap::backdrop { background: #000; }
+.player-wrap:-webkit-full-screen::backdrop { background: #000; }
+
+@media (max-width: 640px) {
+  .player-control-btn { padding: .58rem; }
+  .player-control-btn .fs-label { display: none; }
 }

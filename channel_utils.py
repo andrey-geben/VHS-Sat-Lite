@@ -31,6 +31,14 @@ def _cached(key, factory):
     return value
 
 
+def invalidate_folder_stats(channel_id: int | None = None) -> None:
+    """Drop cached file count/size after a folder or its uploads changed."""
+    for key in list(_cache):
+        if isinstance(key, tuple) and len(key) == 2 and key[0] == "folder":
+            if channel_id is None or key[1] == channel_id:
+                _cache.pop(key, None)
+
+
 def humanize_duration(seconds: int) -> str:
     if seconds < 0:
         seconds = 0

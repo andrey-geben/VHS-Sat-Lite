@@ -75,6 +75,7 @@ class ChannelRunner(threading.Thread):
         self.stop_event = threading.Event()
         self._shutdown = False
         self.procs: dict[str, subprocess.Popen] = {}
+        self._last_err_logged: dict[str, float] = {}
         self.state: dict = {
             "running": False,
             "started_at": None,
@@ -423,6 +424,38 @@ class Supervisor:
     def __init__(self) -> None:
         self.runners: dict[int, ChannelRunner] = {}
         self._lock = threading.Lock()
+        self.max_channels: int | None = None
+        self._last_used: dict[int, float] = {}
+
+    def is_active(self, channel_id: int) -> bool:
+        with self._lock:
+            runner = self.runners.get(channel_id)
+            return bool(runner and runner.is_alive())
+
+    def active_ids(self) -> list[int]:
+        with self._lock:
+            return [cid for cid, r in self.runners.items() if r.is_alive()]
+
+    def touch(self, channel_id: int) -> bool:
+        """Mark an active channel as requested by a viewer right now."""
+        with self._lock:
+            runner = self.runners.get(channel_id)
+            if not runner or not runner.is_alive():
+                return False
+            self._last_used[channel_id] = time.monotonic()
+            return True
+
+    def active_count(self) -> int:
+        """Number of channel workers currently alive (including retrying ones)."""
+        with self._lock:
+            return sum(1 for r in self.runners.values() if r.is_alive())
+
+    def capacity_reached(self) -> bool:
+        """True when the configured concurrent-channel limit is full."""
+        with self._lock:
+            if not self.max_channels:
+                return False
+            return sum(1 for r in self.runners.values() if r.is_alive()) >= self.max_channels
 
     def start(self, channel: dict) -> bool:
         cid = channel["id"]
@@ -430,6 +463,26 @@ class Supervisor:
             existing = self.runners.get(cid)
             if existing and existing.is_alive():
                 return False
+            if self.max_channels:
+                alive = sum(1 for r in self.runners.values() if r.is_alive())
+                if alive >= self.max_channels:
+                    return False
+
+            # Drop the previous run's files synchronously. Otherwise the viewer
+            # can serve a stale manifest during the milliseconds before the
+            # new FFmpeg thread reaches its own cleanup, especially on-demand.
+            if channel.get("hls_enabled"):
+                hls_dir = APP_ROOT / "data" / "hls" / str(cid)
+                try:
+                    hls_dir.mkdir(parents=True, exist_ok=True)
+                    for old_file in list(hls_dir.iterdir()):
+                        if old_file.is_file():
+                            try:
+                                old_file.unlink()
+                            except OSError:
+                                pass
+                except OSError as exc:
+                    events.warn("supervisor", f"channel {cid}: HLS pre-clean failed: {exc}")
 
             try:
                 from db import get_active_ticker
@@ -457,6 +510,7 @@ class Supervisor:
             runner = ChannelRunner(channel)
             self.runners[cid] = runner
             runner.start()
+            self._last_used[cid] = time.monotonic()
             try:
                 set_channel_running(cid, True)
             except Exception:  # noqa: BLE001
@@ -465,11 +519,38 @@ class Supervisor:
 
     def stop(self, channel_id: int) -> bool:
         with self._lock:
-            runner = self.runners.pop(channel_id, None)
+            runner = self.runners.get(channel_id)
         if not runner:
             return False
         runner.stop()
         runner.join(timeout=15)
+        with self._lock:
+            # A concurrent start may already have installed a replacement.
+            if self.runners.get(channel_id) is runner:
+                self.runners.pop(channel_id, None)
+                self._last_used.pop(channel_id, None)
+        return True
+
+    def stop_if_idle(
+        self, channel_id: int, idle_seconds: float, now: float | None = None,
+    ) -> bool:
+        """Stop one channel only if no HLS request arrived within the TTL."""
+        moment = time.monotonic() if now is None else now
+        with self._lock:
+            runner = self.runners.get(channel_id)
+            if not runner or not runner.is_alive():
+                return False
+            last = self._last_used.get(channel_id)
+            if last is None or moment - last < idle_seconds:
+                return False
+            # Set the stop flag while holding the lock so a concurrent touch
+            # cannot save a worker that was already selected by the reaper.
+            runner.stop()
+        runner.join(timeout=15)
+        with self._lock:
+            if self.runners.get(channel_id) is runner:
+                self.runners.pop(channel_id, None)
+                self._last_used.pop(channel_id, None)
         return True
 
     def get_state(self, channel_id: int) -> dict:

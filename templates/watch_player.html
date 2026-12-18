@@ -32,6 +32,8 @@
     <span class="hint-sep">·</span>
     <span class="hint-item">I инфо</span>
     <span class="hint-sep">·</span>
+    <span class="hint-item">F во весь экран</span>
+    <span class="hint-sep">·</span>
     <span class="hint-item">Esc назад</span>
   </div>
 
@@ -59,9 +61,20 @@
   </div>
 
   <div id="toast" class="tv-overlay toast hidden"></div>
+  <button type="button" id="fullscreen-btn" class="player-control-btn"
+          aria-label="Во весь экран" aria-pressed="false"
+          title="Во весь экран (F)">
+    <svg class="fs-icon icon-enter" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+    </svg>
+    <svg class="fs-icon icon-exit" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>
+    </svg>
+    <span class="fs-label" id="fullscreen-label">Во весь экран</span>
+  </button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+<script src="/static/hls.min.js?v=1.5.15"></script>
 <script>
 (function () {
   const INITIAL_CHANNEL_ID = {{ channel.id }};
@@ -78,12 +91,14 @@
   const toast = document.getElementById('toast');
   const playerWrap = document.getElementById('player-wrap');
   const screensaverEl = document.getElementById('screensaver');
+  const fullscreenBtn = document.getElementById('fullscreen-btn');
+  const fullscreenLabel = document.getElementById('fullscreen-label');
 
   let channels = [];
   let filteredChannels = [];
   let currentChannelId = INITIAL_CHANNEL_ID;
   let hlsInstance = null;
-  let isNativeHls = false;
+  let autoplayMuted = false;
   let menuOpen = false;
   let infoVisible = true;
   let focusedIndex = 0;
@@ -106,6 +121,7 @@
   let screensaverVisible = false;
   let screensaverClockTimer = null;
   let screensaverCheckTimer = null;
+  let pseudoFullscreen = false;
 
   const TAB_DEFS = [
     { key: '',       icon: '',   label: 'Все' },
@@ -114,8 +130,6 @@
     { key: 'camera', icon: '📹', label: 'Камеры' },
     { key: 'mosaic', icon: '🎥', label: 'Мозаики' },
   ];
-
-  isNativeHls = !!video.canPlayType('application/vnd.apple.mpegurl');
 
   // -------------- ACTIVITY / SCREENSAVER --------------
   function resetActivity() {
@@ -163,6 +177,12 @@
     clearInterval(screensaverCheckTimer);
     screensaverCheckTimer = setInterval(() => {
       if (screensaverVisible) return;
+      // A playing channel is active viewing: never cover real video with the
+      // web screensaver just because the mouse/remote was not touched.
+      if (!video.paused && !video.ended && video.readyState >= 2) {
+        lastActivityAt = Date.now();
+        return;
+      }
       if (Date.now() - lastActivityAt >= SCREENSAVER_TIMEOUT_MS) {
         showScreensaver();
       }
@@ -207,6 +227,34 @@
     if (el) el.classList.add('hidden');
   }
 
+  async function startVideoPlayback() {
+    try {
+      await video.play();
+      return;
+    } catch (err) {
+      // Desktop browsers may refuse audible autoplay without a user gesture.
+      // Start with sound normally; if refused, show the picture muted and let
+      // the first key/click/tap enable sound. This is not an HLS error.
+      if (err && err.name === 'NotAllowedError' && !video.muted) {
+        try {
+          video.muted = true;
+          autoplayMuted = true;
+          await video.play();
+          showToast('Звук выключен — нажмите любую кнопку или кликните для включения');
+        } catch (e2) {}
+      }
+    }
+  }
+
+  function enableSoundOnGesture() {
+    if (!autoplayMuted) return;
+    autoplayMuted = false;
+    video.muted = false;
+    const p = video.play();
+    if (p && p.catch) p.catch(() => {});
+    showToast('Звук включён');
+  }
+
   function hideVideo() {
     try { video.pause(); } catch (e) {}
     video.removeAttribute('src');
@@ -235,7 +283,7 @@
         const cr = await fetch('/api/channels/' + channelId, { cache: 'no-store' });
         if (cr.ok) {
           const ch = await cr.json();
-          if (!ch.running) return { ok: false, reason: 'Канал остановлен', status: lastStatus };
+          if (!ch.running && !ch.on_demand) return { ok: false, reason: 'Канал остановлен', status: lastStatus };
           if (ch.error) return { ok: false, reason: 'Ошибка: ' + String(ch.error).slice(0, 200), status: lastStatus };
         }
       } catch (e) {}
@@ -256,7 +304,7 @@
     resetActivity();
     const mySeq = ++loadSeq;
 
-    if (!ch.running) {
+    if (!ch.running && !ch.on_demand) {
       showToast('Канал не запущен');
       hideVideo();
       currentChannelId = channelId;
@@ -280,10 +328,10 @@
 
     currentChannelId = channelId;
 
-    if (isNativeHls) {
-      video.src = url;
-      if (autoplay !== false) video.play().catch(() => {});
-    } else if (window.Hls && Hls.isSupported()) {
+    // Prefer MSE (hls.js). Chrome/Edge report canPlayType('application/vnd.apple.mpegurl')
+    // as "maybe", but cannot actually play native HLS on desktop. Native HLS is
+    // only the fallback for Safari/iOS where Hls.isSupported() is false.
+    if (window.Hls && Hls.isSupported()) {
       if (!hlsInstance) {
         hlsInstance = new Hls({ lowLatencyMode: false });
         hlsInstance.attachMedia(video);
@@ -295,7 +343,10 @@
         });
       }
       hlsInstance.loadSource(url);
-      if (autoplay !== false) video.play().catch(() => {});
+      if (autoplay !== false) startVideoPlayback();
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = url;
+      if (autoplay !== false) startVideoPlayback();
     } else {
       hidePreparing();
       showToast('HLS не поддерживается браузером');
@@ -335,6 +386,8 @@
     if (ch.running && ch.uptime_human) {
       const since = ch.started_at_local ? ` · с ${ch.started_at_local}` : '';
       up.textContent = `⏱ в эфире ${ch.uptime_human}${since}`;
+    } else if (!ch.running && ch.on_demand) {
+      up.textContent = '⏱ запустится при просмотре и работает только по запросу';
     } else if (!ch.running) {
       up.textContent = '⏸ канал остановлен';
     } else {
@@ -402,6 +455,88 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
   }
+
+  // -------------- FULLSCREEN ----------------
+  // The wrapper (video + custom overlays) goes fullscreen, not just <video>,
+  // so the channel menu, info and toasts remain usable above the picture.
+  function nativeFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement ||
+      document.msFullscreenElement || null;
+  }
+
+  function isFullscreenActive() {
+    return nativeFullscreenElement() === playerWrap || pseudoFullscreen ||
+      video.webkitDisplayingFullscreen === true;
+  }
+
+  function updateFullscreenUi() {
+    const active = isFullscreenActive();
+    playerWrap.classList.toggle('pseudo-fullscreen', pseudoFullscreen && !nativeFullscreenElement());
+    fullscreenBtn.classList.toggle('is-fullscreen', active);
+    fullscreenBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    fullscreenBtn.setAttribute('aria-label', active ? 'Выйти из полноэкранного режима' : 'Во весь экран');
+    fullscreenBtn.title = active ? 'Выйти из полноэкранного режима (Esc)' : 'Во весь экран (F)';
+    fullscreenLabel.textContent = active ? 'Выйти' : 'Во весь экран';
+  }
+
+  async function enterFullscreen() {
+    resetActivity();
+    try {
+      if (playerWrap.requestFullscreen) {
+        await playerWrap.requestFullscreen({ navigationUI: 'hide' });
+      } else if (playerWrap.webkitRequestFullscreen) {
+        playerWrap.webkitRequestFullscreen();
+      } else if (playerWrap.msRequestFullscreen) {
+        playerWrap.msRequestFullscreen();
+      } else if (typeof video.webkitEnterFullscreen === 'function') {
+        // iPhone Safari: native video fullscreen is the only supported path.
+        video.webkitEnterFullscreen();
+      } else {
+        pseudoFullscreen = true;
+      }
+    } catch (_err) {
+      // In exotic embedded browsers the native API may be denied; cover the
+      // viewport with our own fullscreen mode instead of leaving the user stuck.
+      if (typeof video.webkitEnterFullscreen === 'function') {
+        try { video.webkitEnterFullscreen(); } catch (_e) { pseudoFullscreen = true; }
+      } else {
+        pseudoFullscreen = true;
+      }
+    }
+    updateFullscreenUi();
+  }
+
+  async function exitFullscreen() {
+    if (nativeFullscreenElement()) {
+      try {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        else if (document.msExitFullscreen) document.msExitFullscreen();
+      } catch (_err) {}
+    }
+    if (video.webkitDisplayingFullscreen && typeof video.webkitExitFullscreen === 'function') {
+      try { video.webkitExitFullscreen(); } catch (_err) {}
+    }
+    pseudoFullscreen = false;
+    updateFullscreenUi();
+  }
+
+  function toggleFullscreen() {
+    if (isFullscreenActive()) exitFullscreen();
+    else enterFullscreen();
+  }
+
+  fullscreenBtn.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    toggleFullscreen();
+  });
+  ['fullscreenchange', 'webkitfullscreenchange', 'msfullscreenchange'].forEach((eventName) => {
+    document.addEventListener(eventName, updateFullscreenUi);
+  });
+  video.addEventListener('webkitbeginfullscreen', updateFullscreenUi);
+  video.addEventListener('webkitendfullscreen', updateFullscreenUi);
+  updateFullscreenUi();
 
   // -------------- SWITCHING --------------
   function channelByNumber(num) { return channels.find(c => c.channel_number === num); }
@@ -473,7 +608,7 @@
              data-index="${i}" data-id="${ch.id}">
           <div class="menu-num">${ch.channel_number || ''}</div>
           <div class="menu-name">${escapeHtml(ch.name)}</div>
-          <div class="menu-status ${ch.running ? 'live' : 'off'}">${ch.running ? 'LIVE' : 'OFFLINE'}</div>
+          <div class="menu-status ${ch.running ? 'live' : (ch.on_demand ? 'on-demand' : 'off')}">${ch.running ? 'LIVE' : (ch.on_demand ? 'ПО ЗАПРОСУ' : 'OFFLINE')}</div>
           ${ch.epg_now ? `<div class="menu-now">${escapeHtml(ch.epg_now)}</div>` : ''}
         </div>
       `).join('');
@@ -687,10 +822,26 @@
 
     // Any key = activity
     resetActivity();
+    enableSoundOnGesture();
 
     // If screensaver is on, swallow the first key and hide it
     if (screensaverVisible) {
       e.preventDefault();
+      return;
+    }
+
+    // Esc leaves fullscreen only; it must not navigate away from the channel.
+    if (isFullscreenActive() && (e.key === 'Escape' || e.keyCode === 27)) {
+      e.preventDefault();
+      exitFullscreen();
+      return;
+    }
+    // F is a fullscreen shortcut outside the channel menu (in the menu letters
+    // remain a quick channel-name search, including Latin F).
+    const fsKey = e.code === 'KeyF' || (e.key || '').toLowerCase() === 'f';
+    if (!menuOpen && fsKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      toggleFullscreen();
       return;
     }
 
@@ -699,6 +850,7 @@
   });
 
   document.addEventListener('mousemove', () => { resetActivity(); }, { passive: true });
+  document.addEventListener('pointerdown', () => { enableSoundOnGesture(); resetActivity(); }, { passive: true });
   document.addEventListener('touchstart', () => { resetActivity(); }, { passive: true });
 
   menuGrid.addEventListener('click', (e) => {
@@ -739,7 +891,7 @@
     await refreshChannels();
     await loadChannel(INITIAL_CHANNEL_ID, true);
     showInfo();
-    refreshTimer = setInterval(refreshChannels, 30000);
+    refreshTimer = setInterval(refreshChannels, 15000);
     startScreensaverWatcher();
   }
 

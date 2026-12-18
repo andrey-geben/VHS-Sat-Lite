@@ -45,9 +45,19 @@
     </label>
 
     {% if channel.source_type == 'folder' %}
-      <label>Папка с видео
-        <input name="folder" required value="{{ channel.folder }}">
-      </label>
+      <div class="form-field">
+        <label for="folder">Папка с видео на сервере</label>
+        <div class="media-field">
+          <input id="folder" name="folder" required value="{{ channel.folder }}" autocomplete="off">
+          <button type="button" class="btn-choose-folder" data-media-open>📁 Выбрать папку</button>
+        </div>
+        <span class="field-hint">
+          Медиатека сервера: <code>{{ media_root }}</code>. Выбор папки кнопкой
+          безопасно меняет только каталог канала; файлы не перемещаются.
+          {% if not initial_rel %}Текущая папка находится вне медиатеки — её можно
+          оставить или выбрать папку внутри медиатеки для загрузки видео.{% endif %}
+        </span>
+      </div>
 
       <fieldset>
         <legend>Ротация файлов</legend>
@@ -322,6 +332,56 @@
   </div>
 </form>
 
+{% if channel.source_type == 'folder' %}
+<section class="card media-upload-card" id="folder-videos">
+  <h2>⬆ Видеофайлы канала</h2>
+  <div class="media-folder-summary">
+    <div>
+      <span class="muted small">Папка источника</span>
+      <code class="media-folder-path">{{ channel.folder }}</code>
+    </div>
+    <div class="media-folder-stats">
+      <span class="badge off">🎬 {{ channel.folder_files or 0 }} видео</span>
+      <span class="badge off">{{ channel.folder_size or '0 B' }}</span>
+      {% if channel.running %}<span class="badge live">LIVE</span>{% endif %}
+    </div>
+  </div>
+  <form method="post"
+        action="{{ url_for('channels.channels_folder_upload', cid=channel.id) }}"
+        enctype="multipart/form-data" class="media-upload-form" data-upload-form
+        data-max-upload-bytes="{{ max_upload_bytes }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="upload-drop" for="folder-videos-input">
+      <span class="upload-drop-icon">🎬</span>
+      <span><strong>Выберите видеофайлы</strong><br>
+      <span class="muted small">Один или несколько файлов — можно перетащить сюда</span></span>
+      <input id="folder-videos-input" type="file" name="videos" multiple required
+             accept="video/*,{{ upload_accept }}">
+    </label>
+    <div class="upload-selection muted small" data-upload-selection></div>
+    <div class="upload-progress" data-upload-progress hidden>
+      <div class="upload-progress-track"><div class="upload-progress-bar" data-upload-bar></div></div>
+      <div class="upload-progress-text small" data-upload-status></div>
+    </div>
+    <p class="muted small">
+      Файлы сохраняются <strong>прямо в папку канала</strong> на сервере. Форматы:
+      {{ channel.file_extensions }}. Лимит одной загрузки: <strong>{{ max_upload_label }}</strong>.
+      Существующие файлы не перезаписываются: при совпадении имени будет добавлен
+      номер. Если канал в эфире, после успешной загрузки он автоматически
+      перезапустится с обновлённым списком видео. После загрузки обновится
+      счётчик файлов и размера.
+    </p>
+    <button type="submit" class="btn-start" data-upload-submit>⬆ Загрузить видео</button>
+    {% if not initial_rel %}
+    <p class="muted small" style="margin-top:.5rem">
+      ⚠ Текущая папка вне управляемой медиатеки — загрузка сюда недоступна.
+      Выберите папку внутри <code>{{ media_root }}</code> в основной форме и сохраните канал.
+    </p>
+    {% endif %}
+  </form>
+</section>
+{% endif %}
+
 {% if channel.source_type in ('folder', 'iptv', 'camera') %}
 <section class="card" style="margin-top:1rem">
   <h2>Загрузить картинку PiP</h2>
@@ -340,6 +400,11 @@
     <button type="submit" class="btn-start">Загрузить</button>
   </form>
 </section>
+{% endif %}
+
+{% if channel.source_type == 'folder' %}
+{% include "_media_picker.html" %}
+<script src="{{ url_for('static', filename='media_center.js') }}?v=1" defer></script>
 {% endif %}
 
 {% endblock %}

@@ -12,6 +12,7 @@ from flask import (
 )
 
 from auth import login_required
+from channel_utils import invalidate_folder_stats
 from config import config
 from db import (
     add_mosaic_source, check_ticker_overlap, create_channel, create_schedule,
@@ -30,9 +31,92 @@ from helpers import (
     parse_schedule_time, parse_schedule_days,
 )
 from iptv_parser import fetch_playlist, parse_m3u
+import media_library
 from runtime import DATA_DIR, supervisor
 
 bp = Blueprint("channels", __name__)
+
+_CHANNEL_TYPES = ("folder", "iptv", "camera", "mosaic")
+
+
+def _video_uploads() -> list:
+    return [
+        f for f in request.files.getlist("videos")
+        if f is not None and f.filename
+    ]
+
+
+def _wants_upload_json() -> bool:
+    return (
+        request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        or request.headers.get("Accept", "").startswith("application/json")
+    )
+
+
+def _folder_form_context(ch: dict | None = None) -> dict:
+    folder = (ch or {}).get("folder") or ""
+    rel = media_library.relative_to_root(folder) if folder else ""
+    return {
+        "media_root": str(media_library.library_root()),
+        "initial_rel": rel or "",
+        "max_upload_label": media_library.max_upload_label(),
+        "max_upload_bytes": media_library.max_upload_bytes(),
+        "upload_extensions_text": ", ".join(sorted(media_library.VIDEO_EXTENSIONS)),
+        "upload_accept": ",".join(sorted(media_library.VIDEO_EXTENSIONS)),
+    }
+
+
+def _bulk_type_filter() -> str:
+    value = (request.form.get("type") or "").strip().lower()
+    return value if value in _CHANNEL_TYPES else ""
+
+
+def _bulk_channels(type_filter: str) -> list[dict]:
+    channels = list_channels()
+    if type_filter:
+        channels = [c for c in channels if c.get("source_type") == type_filter]
+    return channels
+
+
+def _bulk_redirect(type_filter: str):
+    if type_filter:
+        return redirect(url_for("channels.channels_page", type=type_filter))
+    return redirect(url_for("channels.channels_page"))
+
+
+def _start_channels(
+    channels: list[dict],
+) -> tuple[list[int], list[int], list[int], list[int]]:
+    """Start channels through the normal Supervisor.start() path.
+
+    Returns (started ids, already running ids, failed ids, deferred by global
+    limit ids). One bad channel does not prevent the rest from starting.
+    """
+    started: list[int] = []
+    already: list[int] = []
+    failed: list[int] = []
+    limited: list[int] = []
+    for ch in channels:
+        cid = ch["id"]
+        if supervisor.get_state(cid).get("running"):
+            already.append(cid)
+            continue
+        if supervisor.capacity_reached():
+            limited.append(cid)
+            continue
+        try:
+            if supervisor.start(ch):
+                started.append(cid)
+            elif supervisor.get_state(cid).get("running"):
+                already.append(cid)
+            elif supervisor.capacity_reached():
+                limited.append(cid)
+            else:
+                already.append(cid)
+        except Exception as exc:  # noqa: BLE001
+            failed.append(cid)
+            events.warn("channels", f"bulk start: channel {cid} failed: {exc}")
+    return started, already, failed, limited
 
 
 @bp.route("/channels")
@@ -80,6 +164,8 @@ def channels_page():
         live=live, offline=offline,
         counts=counts, current_type=type_filter,
         tools=detect_lite_tools(),
+        on_demand_enabled=bool(config.get("on_demand", "enabled", default=True)),
+        idle_timeout_sec=float(config.get("on_demand", "idle_timeout_sec", default=90.0)),
     )
 
 
@@ -94,7 +180,10 @@ def channels_new_choice():
 def channel_new_form(source_type):
     if source_type not in ("folder", "iptv", "camera", "mosaic"):
         abort(404)
-    return render_template("channel_new.html", form_type=source_type)
+    context = {"form_type": source_type}
+    if source_type == "folder":
+        context.update(_folder_form_context())
+    return render_template("channel_new.html", **context)
 
 
 @bp.route("/channels/create", methods=["POST"])
@@ -137,17 +226,39 @@ def channels_create():
         "pip_margin": to_int(request.form.get("pip_margin"), 16),
         "enabled": 1,
     }
-    err = validate_channel_payload(data)
+    uploads = _video_uploads() if source_type == "folder" else []
+    err = validate_channel_payload(data, allow_empty_folder=bool(uploads))
     if err:
         flash(err, "error")
         return redirect(url_for("channels.channels_page"))
+    saved: list[dict] = []
+    if uploads:
+        try:
+            target = media_library.ensure_upload_folder(data.get("folder"))
+            saved = media_library.store_uploads(
+                uploads, target, media_library.video_extensions_for(data)
+            )
+        except media_library.MediaLibraryError as exc:
+            flash(str(exc), "error")
+            return redirect(url_for("channels.channel_new_form", source_type="folder"))
     if not data.get("channel_number"):
         data["channel_number"] = next_free_number()
     try:
         cid = create_channel(data)
     except Exception as exc:  # noqa: BLE001
+        for item in saved:
+            try:
+                Path(item["path"]).unlink(missing_ok=True)
+            except OSError:
+                pass
         flash(f"Ошибка создания канала: {exc}", "error")
         return redirect(url_for("channels.channels_page"))
+    if saved:
+        events.info(
+            "media",
+            f"channel {cid}: uploaded {len(saved)} video(s) into {data.get('folder')}",
+        )
+        flash(f"Загружено видео: {len(saved)}", "info")
     events.info("channels", f"created {source_type} channel {cid} '{data['name']}'")
     flash(f"Канал «{data['name']}» создан", "info")
     if source_type == "mosaic":
@@ -218,9 +329,10 @@ def channel_edit_form(cid):
     cams = []
     if ch.get("source_type") == "mosaic":
         cams = list_mosaic_sources(cid)
-    return render_template("channel_edit.html",
-                           channel=channel_view(ch),
-                           mosaic_cameras=cams)
+    context = {"channel": channel_view(ch), "mosaic_cameras": cams}
+    if ch.get("source_type") == "folder":
+        context.update(_folder_form_context(ch))
+    return render_template("channel_edit.html", **context)
 
 
 @bp.route("/channels/<int:cid>/pip/upload", methods=["POST"])
@@ -254,6 +366,69 @@ def channels_pip_upload(cid):
     f.save(str(target))
     events.info("pip", f"channel {cid}: pip image uploaded ({size} bytes)")
     flash("Картинка PiP загружена", "info")
+    return redirect(url_for("channels.channel_edit_form", cid=cid))
+
+
+@bp.route("/channels/<int:cid>/folder/upload", methods=["POST"])
+@login_required
+def channels_folder_upload(cid):
+    """Upload one or more video files directly into this folder channel."""
+    ch = get_channel(cid)
+    if not ch or ch.get("source_type") != "folder":
+        abort(404)
+    wants_json = _wants_upload_json()
+
+    def fail(message: str, status: int = 400):
+        if wants_json:
+            return jsonify(ok=False, error=message), status
+        flash(message, "error")
+        return redirect(url_for("channels.channel_edit_form", cid=cid))
+
+    uploads = _video_uploads()
+    if not uploads:
+        return fail("Файл не выбран")
+    if request.content_length and request.content_length > media_library.max_request_bytes():
+        return fail(
+            "Загрузка слишком большая. Допустимый размер одной загрузки: "
+            + media_library.max_upload_label(),
+            413,
+        )
+    try:
+        folder = media_library.ensure_upload_folder(ch.get("folder"))
+        saved = media_library.store_uploads(
+            uploads, folder, media_library.video_extensions_for(ch)
+        )
+    except media_library.MediaLibraryError as exc:
+        return fail(str(exc))
+    except OSError as exc:
+        events.warn("media", f"channel {cid}: upload failed: {exc}")
+        return fail(f"Не удалось сохранить видео: {exc}", 500)
+
+    names = [item["name"] for item in saved]
+    invalidate_folder_stats(cid)
+    was_running = bool(supervisor.get_state(cid).get("running"))
+    restarted = False
+    if was_running:
+        try:
+            supervisor.stop(cid)
+            restarted = bool(supervisor.start(get_channel(cid)))
+        except Exception as exc:  # noqa: BLE001
+            events.warn("media", f"channel {cid}: restart after upload failed: {exc}")
+    events.info(
+        "media",
+        f"channel {cid}: uploaded {len(saved)} video(s) into {folder}: {names}",
+    )
+    message = f"Загружено видео: {len(saved)} — {', '.join(names)}"
+    if was_running:
+        message += "; канал перезапущен с новым списком" if restarted else (
+            "; канал остановлен — запустите его вручную"
+        )
+    flash(message, "info" if (restarted or not was_running) else "warn")
+    if wants_json:
+        return jsonify(
+            ok=True, message=message, folder=str(folder), files=names,
+            count=len(names), restarted=restarted,
+        )
     return redirect(url_for("channels.channel_edit_form", cid=cid))
 
 
@@ -313,6 +488,8 @@ def channels_edit(cid):
     if was_running:
         supervisor.stop(cid)
     update_channel(cid, data)
+    if st == "folder":
+        invalidate_folder_stats(cid)
     if was_running:
         supervisor.start(get_channel(cid))
     flash(f"Канал «{data['name']}» обновлён", "info")
@@ -348,7 +525,13 @@ def channels_start(cid):
     ch = get_channel(cid)
     if not ch:
         abort(404)
-    if supervisor.start(ch):
+    if supervisor.capacity_reached():
+        flash(
+            f"Достигнут лимит одновременно работающих каналов "
+            f"({supervisor.max_channels}). Остановите один из запущенных каналов.",
+            "warn",
+        )
+    elif supervisor.start(ch):
         events.info("channels", f"channel {cid} started")
         flash(f"Канал «{ch['name']}» запущен", "info")
     else:
@@ -366,6 +549,91 @@ def channels_stop(cid):
     events.info("channels", f"channel {cid} stopped")
     flash(f"Канал «{ch['name']}» остановлен", "info")
     return redirect(url_for("channels.channels_page"))
+
+
+@bp.route("/channels/start-all", methods=["POST"])
+@login_required
+def channels_start_all():
+    """Start every stopped channel in the current tab (all tabs = all channels)."""
+    type_filter = _bulk_type_filter()
+    channels = _bulk_channels(type_filter)
+    if not channels:
+        flash("Каналов для запуска нет", "warn")
+        return _bulk_redirect(type_filter)
+
+    started, already, failed, limited = _start_channels(channels)
+    events.info(
+        "channels",
+        f"start-all: started={len(started)} already={len(already)} "
+        f"failed={len(failed)} limited={len(limited)} "
+        f"(filter={type_filter or 'all'})",
+    )
+    if not started and not failed and not limited:
+        flash(f"Все каналы уже в эфире ({len(already)})", "info")
+    else:
+        parts = [f"Запущено каналов: {len(started)} из {len(channels)}"]
+        if already:
+            parts.append(f"уже работали: {len(already)}")
+        if limited:
+            parts.append(
+                f"лимит одновременно работающих {supervisor.max_channels}: "
+                f"не запущено {len(limited)}"
+            )
+        if failed:
+            parts.append(f"не удалось запустить: {len(failed)}")
+        flash("; ".join(parts), "warn" if (failed or limited) else "info")
+    return _bulk_redirect(type_filter)
+
+
+@bp.route("/channels/start-selected", methods=["POST"])
+@login_required
+def channels_start_selected():
+    """Start only channels whose ids were checked in the bulk-selection UI."""
+    type_filter = _bulk_type_filter()
+    selected_ids: list[int] = []
+    for raw in request.form.getlist("cid"):
+        try:
+            cid = int(str(raw).strip())
+        except (TypeError, ValueError):
+            continue
+        if cid > 0 and cid not in selected_ids:
+            selected_ids.append(cid)
+    if not selected_ids:
+        flash("Ничего не выбрано — отметьте остановленные каналы", "warn")
+        return _bulk_redirect(type_filter)
+
+    allowed = _bulk_channels(type_filter)
+    selected_set = set(selected_ids)
+    selected = [ch for ch in allowed if ch["id"] in selected_set]
+    if not selected:
+        flash("Выбранные каналы не найдены в текущем списке", "warn")
+        return _bulk_redirect(type_filter)
+
+    started, already, failed, limited = _start_channels(selected)
+    events.info(
+        "channels",
+        f"start-selected: requested={len(selected_ids)} started={len(started)} "
+        f"already={len(already)} failed={len(failed)} limited={len(limited)} "
+        f"(filter={type_filter or 'all'}) ids={started}",
+    )
+    parts = [f"Запущено выбранных: {len(started)} из {len(selected)}"]
+    if already:
+        parts.append(f"уже работали: {len(already)}")
+    if failed:
+        parts.append(f"не удалось запустить: {len(failed)}")
+    if limited:
+        parts.append(
+            f"лимит одновременно работающих {supervisor.max_channels}: "
+            f"не запущено {len(limited)}"
+        )
+    ignored = len(selected_ids) - len(selected)
+    if ignored:
+        parts.append(f"пропущено недоступных: {ignored}")
+    if failed or ignored or limited or (not started and not already):
+        flash("; ".join(parts), "warn")
+    else:
+        flash("; ".join(parts), "info")
+    return _bulk_redirect(type_filter)
 
 
 @bp.route("/channels/clear", methods=["POST"])

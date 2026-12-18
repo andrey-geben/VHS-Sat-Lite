@@ -4,7 +4,9 @@ from __future__ import annotations
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
+from codec_probe import auto_strategy_for_stream
 from frozen_utils import ffmpeg_path
+from video_encoder import overlay_video_graph, video_encode_args
 
 
 def _merge_auth(url: str, user: str, password: str) -> str:
@@ -58,44 +60,32 @@ class StreamSource:
 
         cmd += ["-fflags", "+genpts", "-avoid_negative_ts", "make_zero"]
 
+        from overlays import (build_overlay_filter, overlay_output_args,
+                              overlay_forces_encode)
         strategy = (c.get("codec_strategy") or "auto").lower()
+        overlay_active = overlay_forces_encode(c)
         if strategy == "auto":
+            strategy = "encode" if overlay_active else auto_strategy_for_stream(url)
+        elif overlay_active:
+            # Overlay filters need raw frames; copy/copy_video cannot work.
             strategy = "encode"
 
         if strategy == "copy":
             cmd += ["-c", "copy"]
         elif strategy == "encode":
-            cmd += [
-                "-c:v", "h264_qsv", "-preset", "veryfast",
-                "-profile:v", "main",
-                "-pix_fmt", "nv12", "-b:v", "2000k", "-maxrate", "2500k",
-                "-bufsize", "5000k", "-g", "50",
-                "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
-            ]
+            cmd += video_encode_args()
         elif strategy == "copy_video":
             cmd += [
                 "-c:v", "copy",
-                                "-profile:v", "main",
                 "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
             ]
         else:
             cmd += ["-c", "copy"]
 
-        from overlays import (build_overlay_filter, overlay_output_args,
-                              overlay_forces_encode)
-        if overlay_forces_encode(c):
-            if "-c" in cmd and cmd[cmd.index("-c") + 1] == "copy":
-                i = cmd.index("-c")
-                cmd[i:i + 2] = [
-                    "-c:v", "h264_qsv", "-preset", "veryfast",
-                    "-profile:v", "main",
-                    "-pix_fmt", "nv12", "-b:v", "2000k", "-maxrate", "2500k",
-                    "-bufsize", "5000k", "-g", "50",
-                    "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
-                ]
+        if overlay_active:
             overlay = build_overlay_filter(c)
             if overlay:
-                cmd += ["-filter_complex", overlay]
+                cmd += ["-filter_complex", overlay_video_graph(overlay)]
                 cmd += overlay_output_args()
 
         if output == "multicast":
@@ -112,7 +102,7 @@ class StreamSource:
                 "-hls_list_size", "6",
                 "-hls_init_time", "2",
                 "-start_number", "0",
-                "-hls_flags", "delete_segments+omit_endlist",
+                "-hls_flags", "delete_segments+omit_endlist+temp_file",
                 "-hls_segment_filename", str(hls_dir / "seg_%05d.ts"),
                 str(hls_dir / "index.m3u8"),
             ]
@@ -162,18 +152,12 @@ class StreamSource:
 
         cmd += ["-fflags", "+genpts", "-avoid_negative_ts", "make_zero"]
 
-        cmd += [
-            "-c:v", "h264_qsv", "-preset", "veryfast",
-            "-pix_fmt", "nv12", "-b:v", "2000k", "-maxrate", "2500k",
-            "-bufsize", "5000k", "-g", "50",
-            "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
-        ]
+        cmd += video_encode_args(include_profile=False)
 
         from overlays import build_overlay_filter, overlay_output_args
         overlay = build_overlay_filter(c)
         if overlay:
-            overlay = overlay.replace("[vout]", "[vout_qsv]") + "; [vout_qsv]format=nv12[vout]"
-            cmd += ["-filter_complex", overlay]
+            cmd += ["-filter_complex", overlay_video_graph(overlay)]
             cmd += overlay_output_args()
 
         if output == "multicast":

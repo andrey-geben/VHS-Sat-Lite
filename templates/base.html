@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>{% block title %}{{ title }}{% endblock %}</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
 
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
@@ -11,6 +12,7 @@
 
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='watch.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assistant.css') }}">
 </head>
 <body>
   {% include "_nav.html" %}

@@ -8,6 +8,16 @@
 </div>
 {% endif %}
 
+{% if on_demand_enabled %}
+<div class="flash flash-info">
+  💡 <strong>Запуск по запросу включён.</strong>
+  Канал стартует, когда зритель открывает его поток в TV/веб‑плеере, и автоматически
+  останавливается через {{ idle_timeout_sec|round|int }} с без запросов HLS.
+  В списке ниже — только реально работающие сейчас каналы. Ручной запуск
+  (в том числе массовый) — временный прогрев: без просмотра он завершится автоматически.
+</div>
+{% endif %}
+
 <div class="ch-head">
   <h1>Каналы</h1>
   <div class="ch-head-actions">
@@ -27,16 +37,42 @@
   </div>
 </div>
 
+{% if live or offline %}
+<div class="ch-bulk-bar" id="ch-bulk-bar" role="group" aria-label="Массовый запуск каналов">
+  <form method="post" action="{{ url_for('channels.channels_start_all') }}" class="ch-bulk-form"
+        onsubmit="return confirm('Запустить все остановленные каналы ({{ offline|length }})?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="type" value="{{ current_type }}">
+    <button type="submit" class="ch-bulk-btn ch-bulk-btn-start-all" {% if not offline %}disabled{% endif %}>
+      ▶ Запустить всё{% if offline %} <span class="ch-bulk-count">({{ offline|length }})</span>{% endif %}
+    </button>
+  </form>
+
+  <button type="button" id="btn-select-mode" class="ch-bulk-btn ch-bulk-btn-select"
+          aria-pressed="false" {% if not offline %}disabled{% endif %}>☑ Выбрать</button>
+
+  <span class="ch-selected-info" id="ch-selected-info">Выбрано: <strong id="selected-count">0</strong></span>
+
+  <form method="post" action="{{ url_for('channels.channels_start_selected') }}"
+        id="bulk-start-form" class="ch-bulk-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="type" value="{{ current_type }}">
+    <button type="submit" id="btn-start-selected" class="ch-bulk-btn ch-bulk-btn-start-selected" disabled>
+      ▶ Запустить выбранное <span class="ch-bulk-count">(<span id="selected-count-btn">0</span>)</span>
+    </button>
+  </form>
+</div>
+{% endif %}
+
 {% if viewer_enabled and (live or offline) %}
 <div class="playlist-card">
   <div class="playlist-card-icon">📻</div>
   <div class="playlist-card-body">
-    <div class="playlist-card-title">Плейлист запущенных каналов</div>
+    <div class="playlist-card-title">{% if on_demand_enabled %}Плейлист каналов (запуск при выборе){% else %}Плейлист запущенных каналов{% endif %}</div>
     <div class="playlist-card-desc">
       Загрузите эту ссылку в <strong>VLC</strong>, <strong>Kodi</strong>,
       <strong>TiviMate</strong> или любое IPTV-приложение. Плейлист
-      обновляется автоматически — новые запущенные каналы появляются
-      в нём без перезагрузки.
+      обновляется автоматически. {% if on_demand_enabled %}Каждый канал запускается при открытии его ссылки в плеере и останавливается после простоя.{% else %}Новые запущенные каналы появляются в нём без перезагрузки.{% endif %}
     </div>
     <div class="playlist-card-urls">
       <a href="{{ playlist_url }}"
@@ -100,6 +136,8 @@
     <table class="ch-table">
       <thead>
         <tr>
+          <th class="ch-col-select"><input type="checkbox" class="ch-select-all"
+              aria-label="Выбрать все остановленные каналы" title="Выбрать все остановленные каналы"></th>
           <th class="ch-col-num">#</th>
           <th class="ch-col-name">Канал</th>
           <th class="ch-col-now">Сейчас</th>
@@ -112,6 +150,7 @@
       <tbody>
         {% for ch in live %}
           <tr class="ch-row-live{% if ch.is_stale %} stale{% endif %}">
+            <td class="ch-col-select"></td>
             <td class="ch-col-num"><span class="ch-num">{{ ch.channel_number or '—' }}</span></td>
             <td class="ch-col-name">
               <span class="ch-type-icon">{% if ch.source_type == 'folder' %}📁{% elif ch.source_type == 'iptv' %}📡{% elif ch.source_type == 'camera' %}📹{% elif ch.source_type == 'mosaic' %}🎥{% else %}🛰️{% endif %}</span>
@@ -151,12 +190,14 @@
 <section class="ch-section">
   <h2 class="ch-section-title">
     <span class="ch-section-dot off"></span>
-    Остановлены <span class="muted">({{ offline|length }})</span>
+    {% if on_demand_enabled %}Ожидают запроса{% else %}Остановлены{% endif %} <span class="muted">({{ offline|length }})</span>
   </h2>
   <div class="ch-table-wrap">
     <table class="ch-table">
       <thead>
         <tr>
+          <th class="ch-col-select"><input type="checkbox" class="ch-select-all"
+              aria-label="Выбрать все остановленные каналы" title="Выбрать все остановленные каналы"></th>
           <th class="ch-col-num">#</th>
           <th class="ch-col-name">Канал</th>
           <th class="ch-col-info">Информация</th>
@@ -167,6 +208,10 @@
       <tbody>
         {% for ch in offline %}
           <tr class="ch-row-off">
+            <td class="ch-col-select">
+              <input type="checkbox" class="ch-select-box" name="cid" value="{{ ch.id }}"
+                     form="bulk-start-form" aria-label="Выбрать канал {{ ch.name }}">
+            </td>
             <td class="ch-col-num"><span class="ch-num muted">{{ ch.channel_number or '—' }}</span></td>
             <td class="ch-col-name">
               <span class="ch-type-icon">{% if ch.source_type == 'folder' %}📁{% elif ch.source_type == 'iptv' %}📡{% elif ch.source_type == 'camera' %}📹{% elif ch.source_type == 'mosaic' %}🎥{% else %}🛰️{% endif %}</span>
@@ -226,5 +271,78 @@ document.querySelectorAll('.btn-copy').forEach(btn => {
     }
   });
 });
+
+(function initBulkSelection() {
+  const selectBtn = document.getElementById('btn-select-mode');
+  if (!selectBtn) return;
+  const boxes = Array.from(document.querySelectorAll('.ch-select-box'));
+  const selectAll = Array.from(document.querySelectorAll('.ch-select-all'));
+  const startSelected = document.getElementById('btn-start-selected');
+  const countLabel = document.getElementById('selected-count');
+  const countInButton = document.getElementById('selected-count-btn');
+  const info = document.getElementById('ch-selected-info');
+
+  function selectedBoxes() {
+    return boxes.filter(box => box.checked);
+  }
+
+  function updateCounters() {
+    const count = selectedBoxes().length;
+    if (countLabel) countLabel.textContent = String(count);
+    if (countInButton) countInButton.textContent = String(count);
+    if (startSelected) startSelected.disabled = count === 0;
+    selectAll.forEach(master => {
+      master.checked = boxes.length > 0 && count === boxes.length;
+      master.indeterminate = count > 0 && count < boxes.length;
+    });
+  }
+
+  function setSelecting(active) {
+    document.body.classList.toggle('ch-selecting', active);
+    selectBtn.textContent = active ? '✕ Отменить выбор' : '☑ Выбрать';
+    selectBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    if (info) info.classList.toggle('visible', active);
+    if (!active) {
+      boxes.forEach(box => {
+        box.checked = false;
+        if (box.closest('tr')) box.closest('tr').classList.remove('ch-row-selected');
+      });
+    }
+    updateCounters();
+  }
+
+  selectBtn.addEventListener('click', () => {
+    setSelecting(!document.body.classList.contains('ch-selecting'));
+  });
+
+  boxes.forEach(box => box.addEventListener('change', () => {
+    if (box.closest('tr')) box.closest('tr').classList.toggle('ch-row-selected', box.checked);
+    updateCounters();
+  }));
+
+  selectAll.forEach(master => master.addEventListener('change', () => {
+    const checked = master.checked;
+    boxes.forEach(box => {
+      box.checked = checked;
+      if (box.closest('tr')) box.closest('tr').classList.toggle('ch-row-selected', checked);
+    });
+    updateCounters();
+  }));
+
+  const bulkForm = document.getElementById('bulk-start-form');
+  if (bulkForm) bulkForm.addEventListener('submit', event => {
+    const count = selectedBoxes().length;
+    if (count === 0) {
+      event.preventDefault();
+      window.alert('Отметьте хотя бы один остановленный канал.');
+      return;
+    }
+    if (!window.confirm('Запустить выбранные каналы (' + count + ')?')) {
+      event.preventDefault();
+    }
+  });
+
+  updateCounters();
+})();
 </script>
 {% endblock %}

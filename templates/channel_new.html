@@ -13,14 +13,47 @@
 </div>
 
 {% if form_type == 'folder' %}
-<form method="post" action="{{ url_for('channels.channels_create') }}">
+<form method="post" action="{{ url_for('channels.channels_create') }}" enctype="multipart/form-data"
+      data-max-upload-bytes="{{ max_upload_bytes }}" data-create-folder-channel>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="source_type" value="folder">
   <section class="card">
     <h2>Основное</h2>
     <label>Номер канала <input name="channel_number" type="number" min="1" placeholder="авто, если пусто"></label>
     <label>Название канала <input name="name" required placeholder="Детский, Музыка, Кино…"></label>
-    <label>Папка с видео (полный путь) <input name="folder" required placeholder="D:\Video\Cartoons"></label>
+    <div class="form-field">
+      <label for="folder">Папка с видео на сервере</label>
+      <div class="media-field">
+        <input id="folder" name="folder" required placeholder="Выберите папку кнопкой →"
+               value="" autocomplete="off">
+        <button type="button" class="btn-choose-folder" data-media-open>📁 Выбрать папку</button>
+      </div>
+      <span class="field-hint">
+        Выбор из медиатеки сервера <code>{{ media_root }}</code>. В окне выбора можно
+        перейти в подпапку или создать новую. Для старого канала можно вручную указать
+        существующий путь.
+      </span>
+    </div>
+    <div class="media-upload-block">
+      <h3>⬆ Загрузить видео в эту папку</h3>
+      <p class="muted small">
+        Можно выбрать сразу несколько видеофайлов — они сохранятся в папку,
+        указанную выше, и будут доступны новому каналу сразу после создания.
+      </p>
+      <label class="upload-drop" for="new-folder-videos">
+        <span class="upload-drop-icon">🎬</span>
+        <span><strong>Выберите видеофайлы</strong><br>
+        <span class="muted small">Один или несколько файлов, можно перетащить</span></span>
+        <input id="new-folder-videos" type="file" name="videos" multiple
+               accept="{{ upload_accept }},video/*">
+      </label>
+      <div class="upload-selection muted small" data-upload-selection></div>
+      <p class="muted small">
+        Форматы канала: {{ upload_extensions_text }}. Лимит одной загрузки:
+        <strong>{{ max_upload_label }}</strong>. Можно загрузить и позже на странице
+        редактирования канала. Имена существующих файлов не перезаписываются.
+      </p>
+    </div>
     <fieldset>
       <legend>Ротация файлов</legend>
       <label>Алгоритм
@@ -63,6 +96,8 @@
     <a href="{{ url_for('channels.channels_page') }}" class="btn-link">Отмена</a>
   </div>
 </form>
+{% include "_media_picker.html" %}
+<script src="{{ url_for('static', filename='media_center.js') }}?v=1" defer></script>
 
 {% elif form_type == 'iptv' %}
 <section class="card">

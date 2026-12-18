@@ -82,7 +82,7 @@ def admin_required(view: Callable) -> Callable:
         user = session.get("user")
         if not user or user.get("role") != "admin":
             flash("Требуются права администратора", "error")
-            return redirect(url_for("dashboard"))
+            return redirect(url_for("main.dashboard"))
         return view(*args, **kwargs)
     return wrapped
 
@@ -98,11 +98,11 @@ def login():
                 "username": user["username"],
                 "role": user.get("role", "viewer"),
             }
-            nxt = request.args.get("next") or url_for("dashboard")
+            nxt = request.args.get("next") or url_for("main.dashboard")
 
             # open-redirect защита + не идём на URL с query-string вида POST
             if not nxt.startswith("/") or nxt.startswith("//"):
-                nxt = url_for("dashboard")
+                nxt = url_for("main.dashboard")
 
             return redirect(nxt)
         flash("Неверный логин или пароль", "error")

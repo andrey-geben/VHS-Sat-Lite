@@ -138,6 +138,13 @@ def api_channel_start(cid):
     ch = get_channel(cid)
     if not ch:
         return jsonify({"error": "not found"}), 404
+    if supervisor.capacity_reached():
+        return jsonify({
+            "ok": False,
+            "error": "channel_limit_reached",
+            "limit": supervisor.max_channels,
+            "state": supervisor.get_state(cid),
+        })
     started = supervisor.start(ch)
     return jsonify({"ok": started, "state": supervisor.get_state(cid)})
 

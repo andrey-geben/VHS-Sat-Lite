@@ -9,6 +9,7 @@ from db import (
     find_channels_by_stream_url,
 )
 from runtime import supervisor
+from logo_registry import resolve_logo_url
 
 
 def to_int(value, default=None):
@@ -24,10 +25,16 @@ def to_bool(value) -> bool:
 
 def channel_view(ch: dict) -> dict:
     st = supervisor.get_state(ch["id"])
-    base = {**ch, **st, "running": bool(st.get("running"))}
+    base = {
+        **ch, **st,
+        "running": bool(st.get("running")),
+        "logo_url": resolve_logo_url(ch.get("name") or ""),
+    }
     return enrich_channel(base)
 
-def validate_channel_payload(data: dict, exclude_id: int | None = None) -> str | None:
+def validate_channel_payload(
+    data: dict, exclude_id: int | None = None, *, allow_empty_folder: bool = False,
+) -> str | None:
     name = (data.get("name") or "").strip()
     if not name:
         return "название канала обязательно"
@@ -45,7 +52,9 @@ def validate_channel_payload(data: dict, exclude_id: int | None = None) -> str |
         if dup:
             return f"эта папка уже используется каналом «{dup[0]['name']}» (id={dup[0]['id']})"
         exts = (data.get("file_extensions") or "").lower()
-        if not any(p.suffix.lower().lstrip(".") in exts for p in p.iterdir() if p.is_file()):
+        if not allow_empty_folder and not any(
+            p.suffix.lower().lstrip(".") in exts for p in p.iterdir() if p.is_file()
+        ):
             return "в папке нет видеофайлов с указанными расширениями"
 
     elif source_type in ("iptv", "camera"):

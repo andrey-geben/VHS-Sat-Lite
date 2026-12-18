@@ -17,6 +17,8 @@ data/vhs-sat.db-journal
 data/vhs-sat.db-wal
 data/vhs-sat.db-shm
 data/hls/
+data/assistant_backups/
+data/assistant_audit.jsonl
 data/pip/*.png
 data/pip/*.jpg
 data/ticker/*.txt

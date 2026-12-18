@@ -51,11 +51,12 @@ function renderGrid(channels) {
   }
   EMPTY.style.display = 'none';
   GRID.innerHTML = channels.map((ch, i) => `
-    <a class="watch-card ${ch.running ? 'live' : 'off'}"
+    <a class="watch-card ${ch.running ? 'live' : (ch.on_demand ? 'on-demand' : 'off')}"
        href="/watch/${ch.id}">
+      ${ch.logo_url ? `<img class="watch-logo" src="${esc(ch.logo_url)}" alt="" loading="lazy">` : ''}
       <div class="watch-num">${ch.channel_number || ''}</div>
       <div class="watch-name">${esc(ch.name)}</div>
-      <div class="watch-status">${ch.running ? 'LIVE' : 'OFFLINE'}</div>
+      <div class="watch-status">${ch.running ? 'LIVE' : (ch.on_demand ? 'ПО ЗАПРОСУ' : 'OFFLINE')}</div>
       ${ch.running && ch.epg_now
         ? `<div class="watch-now">${esc(ch.epg_now)}</div>` : ''}
     </a>

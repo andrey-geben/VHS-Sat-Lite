@@ -16,7 +16,7 @@ import subprocess
 from pathlib import Path
 
 from db import get_db
-from frozen_utils import resolve_path
+from frozen_utils import ffprobe_path, resolve_path
 
 
 def _parse_playlist(playlist_path: Path) -> list[tuple[str, bool]]:
@@ -61,7 +61,7 @@ def probe_duration(path: str) -> int:
 
     try:
         r = subprocess.run(
-            ["ffprobe", "-v", "error",
+            [ffprobe_path(), "-v", "error",
              "-show_entries", "format=duration",
              "-of", "default=noprint_wrappers=1:nokey=1",
              str(p)],
