@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS channels (
   name TEXT NOT NULL UNIQUE,
   source_type TEXT NOT NULL DEFAULT 'folder',
   enabled INTEGER NOT NULL DEFAULT 1,
+  genre TEXT NOT NULL DEFAULT '',
 
   folder TEXT,
   rotation TEXT NOT NULL DEFAULT 'random',
@@ -131,6 +132,7 @@ def _migrate(conn: sqlite3.Connection) -> None:
         ("stream_user", "TEXT"),
         ("stream_pass", "TEXT"),
         ("channel_number", "INTEGER"),
+        ("genre", "TEXT NOT NULL DEFAULT ''"),
         ("ticker_enabled", "INTEGER NOT NULL DEFAULT 0"),
         ("ticker_text", "TEXT DEFAULT ''"),
         ("ticker_speed", "INTEGER NOT NULL DEFAULT 100"),
@@ -250,7 +252,7 @@ def get_db():
 
 
 _CHANNEL_FIELDS = [
-    "name", "source_type", "folder", "rotation", "reshuffle_on_loop",
+    "name", "genre", "source_type", "folder", "rotation", "reshuffle_on_loop",
     "file_extensions", "codec_strategy", "bumper_enabled", "bumper_duration_sec",
     "stream_url", "stream_user", "stream_pass", "channel_number",
     "hls_enabled", "multicast_enabled", "multicast_addr", "multicast_port",

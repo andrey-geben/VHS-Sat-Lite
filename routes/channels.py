@@ -158,11 +158,15 @@ def channels_page():
 
     live = [c for c in view if c.get("running")]
     offline = [c for c in view if not c.get("running")]
+    genre_order = ["Эфирные", "Информационные", "Документальные", "Детские", "Кино", "Спортивные", "Музыкальные", "Познавательные", "Развлекательные", "Региональные", "Инфоканалы", "Увлечения", "ТуганТЕЛ", "Телемагазины"]
+    present_genres = {c.get("genre") for c in all_view if c.get("genre")}
+    genres = [g for g in genre_order if g in present_genres] + sorted(present_genres - set(genre_order))
 
     return render_template(
         "channels.html",
         live=live, offline=offline,
         counts=counts, current_type=type_filter,
+        genres=genres,
         tools=detect_lite_tools(),
         on_demand_enabled=bool(config.get("on_demand", "enabled", default=True)),
         idle_timeout_sec=float(config.get("on_demand", "idle_timeout_sec", default=90.0)),

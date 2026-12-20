@@ -114,6 +114,16 @@
     🎥 Мозаики <span class="ch-tab-count">{{ counts.mosaic }}</span>
   </a>
 </nav>
+{% if genres %}
+<div class="ch-genre-filter" style="display:flex;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap">
+  <label for="ch-genre-select"><strong>Жанр:</strong></label>
+  <select id="ch-genre-select" style="min-width:230px;padding:7px 10px">
+    <option value="">Все жанры</option>
+    {% for g in genres %}<option value="{{ g }}">{{ g }}</option>{% endfor %}
+  </select>
+  <span class="muted" id="ch-genre-count"></span>
+</div>
+{% endif %}
 
 {% if not live and not offline %}
   <div class="ch-empty">
@@ -149,7 +159,7 @@
       </thead>
       <tbody>
         {% for ch in live %}
-          <tr class="ch-row-live{% if ch.is_stale %} stale{% endif %}">
+          <tr class="ch-row-live{% if ch.is_stale %} stale{% endif %}" data-genre="{{ ch.genre or '' }}">
             <td class="ch-col-select"></td>
             <td class="ch-col-num"><span class="ch-num">{{ ch.channel_number or '—' }}</span></td>
             <td class="ch-col-name">
@@ -207,7 +217,7 @@
       </thead>
       <tbody>
         {% for ch in offline %}
-          <tr class="ch-row-off">
+          <tr class="ch-row-off" data-genre="{{ ch.genre or '' }}">
             <td class="ch-col-select">
               <input type="checkbox" class="ch-select-box" name="cid" value="{{ ch.id }}"
                      form="bulk-start-form" aria-label="Выбрать канал {{ ch.name }}">
@@ -345,4 +355,25 @@ document.querySelectorAll('.btn-copy').forEach(btn => {
   updateCounters();
 })();
 </script>
+{% if genres %}
+<script>
+(() => {
+  const select = document.getElementById('ch-genre-select');
+  const count = document.getElementById('ch-genre-count');
+  if (!select) return;
+  const rows = Array.from(document.querySelectorAll('tr[data-genre]'));
+  function applyGenre() {
+    let shown = 0;
+    rows.forEach(row => {
+      const match = !select.value || row.dataset.genre === select.value;
+      row.style.display = match ? '' : 'none';
+      if (match) shown++;
+    });
+    count.textContent = select.value ? 'Показано: ' + shown + ' из ' + rows.length : 'Всего каналов: ' + rows.length;
+  }
+  select.addEventListener('change', applyGenre);
+  applyGenre();
+})();
+</script>
+{% endif %}
 {% endblock %}
